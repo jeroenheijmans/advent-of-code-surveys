@@ -1,14 +1,15 @@
 const baseUrl = "";
 const currentYear = "2025";
 const years = [
-  { nr: "2018", bgColor: "rgba(208, 60, 88, 0.2)", borderColor: "rgb(208, 60, 88, 0.75)", borderColorDimmed: "rgb(208, 60, 88, 0.25)", pointStyle: 'line' },
-  { nr: "2019", bgColor: "rgba(208, 102, 60, 0.2)", borderColor: "rgb(208, 102, 60, 0.75)", borderColorDimmed: "rgb(208, 102, 60, 0.25)", pointStyle: 'crossRot' },
-  { nr: "2020", bgColor: "rgba(208, 203, 60, 0.2)", borderColor: "rgb(208, 203, 60, 0.75)", borderColorDimmed: "rgb(208, 203, 60, 0.25)", pointStyle: 'circle' },
-  { nr: "2021", bgColor: "rgba(60, 208, 106, 0.20)", borderColor: "rgb(60, 208, 106, 0.75)", borderColorDimmed: "rgb(60, 208, 106, 0.25)", pointStyle: 'star' },
-  { nr: "2022", bgColor: "rgba(75, 192, 232, 0.2)", borderColor: "rgb(75, 192, 232, 0.75)", borderColorDimmed: "rgb(75, 192, 232, 0.25)", pointStyle: 'rect' },
-  { nr: "2023", bgColor: "rgba(60, 102, 255, 0.2)", borderColor: "rgb(60, 102, 255, 0.75)", borderColorDimmed: "rgb(60, 102, 255, 0.25)", pointStyle: 'cross' },
-  { nr: "2024", bgColor: "rgba(173, 122, 255, 0.2)", borderColor: "rgb(173, 122, 255, 0.75)", borderColorDimmed: "rgb(173, 122, 255, 0.25)", pointStyle: 'triangle' },
-  { nr: "2025", bgColor: "rgba(255, 122, 200, 0.2)", borderColor: "rgb(255, 122, 200, 0.75)", borderColorDimmed: "rgb(255, 122, 200, 0.25)", pointStyle: 'rectRot' },
+  { nr: "2018", bgColor: "rgba(214, 58, 82, 0.2)", borderColor: "rgb(214, 58, 82, 0.75)", borderColorDimmed: "rgb(214, 58, 82, 0.25)", pointStyle: 'line' },
+  { nr: "2019", bgColor: "rgba(224, 122, 42, 0.2)", borderColor: "rgb(224, 122, 42, 0.75)", borderColorDimmed: "rgb(224, 122, 42, 0.25)", pointStyle: 'crossRot' },
+  { nr: "2020", bgColor: "rgba(212, 184, 38, 0.2)", borderColor: "rgb(212, 184, 38, 0.75)", borderColorDimmed: "rgb(212, 184, 38, 0.25)", pointStyle: 'dash' },
+  { nr: "2021", bgColor: "rgba(122, 194, 48, 0.2)", borderColor: "rgb(122, 194, 48, 0.75)", borderColorDimmed: "rgb(122, 194, 48, 0.25)", pointStyle: 'star' },
+  { nr: "2022", bgColor: "rgba(42, 178, 128, 0.2)", borderColor: "rgb(42, 178, 128, 0.75)", borderColorDimmed: "rgb(42, 178, 128, 0.25)", pointStyle: 'rect' },
+  { nr: "2023", bgColor: "rgba(48, 168, 218, 0.2)", borderColor: "rgb(48, 168, 218, 0.75)", borderColorDimmed: "rgb(48, 168, 218, 0.25)", pointStyle: 'cross' },
+  { nr: "2024", bgColor: "rgba(68, 98, 224, 0.2)", borderColor: "rgb(68, 98, 224, 0.75)", borderColorDimmed: "rgb(68, 98, 224, 0.25)", pointStyle: 'triangle' },
+  { nr: "2025", bgColor: "rgba(148, 78, 214, 0.2)", borderColor: "rgb(148, 78, 214, 0.75)", borderColorDimmed: "rgb(148, 78, 214, 0.25)", pointStyle: 'rectRot' },
+  { nr: "2026", bgColor: "rgba(218, 78, 164, 0.2)", borderColor: "rgb(218, 78, 164, 0.75)", borderColorDimmed: "rgb(218, 78, 164, 0.25)", pointStyle: 'circle' },
 ];
 
 Chart.register(ChartDataLabels);
@@ -549,7 +550,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     data,
     options: {
       plugins: {
-        ...chartTitle("Previous years: did you participate?", ` ⚠ Showing data from ${currentYear} only!`),
+        ...chartTitle("Previous years: did you participate? (2025 data!)", ` ⚠ Showing data from ${currentYear} only!`),
         ...datalabelsYFormatter({ withLabel: true, alwaysShow: true }),
       },
       scales: {
