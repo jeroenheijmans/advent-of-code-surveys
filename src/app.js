@@ -624,51 +624,64 @@ window.addEventListener("DOMContentLoaded", async () => {
     { key: "Participates_in_2026", label: "2026" },
   ];
 
-  const participationOptions = [
-    { bgColor: "rgba(255,  64,  64, 0.6)", borderColor: "rgba(155,  32,  32, 0.9)", key: "No", },
-    { bgColor: "rgba(  0, 128,   0, 0.6)", borderColor: "rgba(  0, 128,   0, 0.9)", key: "Yes", },
-  ];
+  // Rows are the AoC (puzzle event) years, columns are the survey years.
+  const participationWrapper = getById("participationTiming");
+  const participationTable = createElement("table");
+  participationTable.className = "heatmap";
 
-  data = {
-    datasets: participationOptions.map(answer => ({
-      label: answer.key,
-      backgroundColor: answer.bgColor,
-      borderColor: answer.borderColor,
-      borderWidth: 2,
-      data: alldata.find(y => y.nr === currentYear)
-        .responses
-        .reduce((result, current) => {
-          participationQuestions.forEach(question => {
-            if (current[question.key] === answer.key) {
-              let item = result.find(i => i.x === question.label);
-              if (!item) {
-                item = { x: question.label, y: 0 };
-                result.push(item);
-              }
-              item.y++;
-            }
-          })
-          return result;
-        }, [])
-    }))
-  };
-
-  data.datasets.forEach(ds => ds.data.sort(xSorter()));
-
-  charts["participationTiming"] = new Chart(getById("participationTiming").getContext("2d"), {
-    type: "bar",
-    data,
-    options: {
-      plugins: {
-        ...chartTitle("Previous years: did you participate?", ` ⚠ Showing data from ${currentYear} only!`),
-        ...datalabelsYFormatter({ withLabel: true, alwaysShow: true }),
-      },
-      scales: {
-        x: { stacked: true, },
-        y: { stacked: true, },
-      }
-    },
+  // The header row lives at the bottom (a tfoot).
+  const participationFoot = participationTable.createTFoot();
+  const headRow = participationFoot.insertRow();
+  const cornerCell = headRow.appendChild(createElement("th"));
+  cornerCell.appendChild(createElement("span", "Puzzle event year and survey year")).className = "sr-only";
+  alldata.forEach(year => {
+    const columnHeader = headRow.appendChild(createElement("th"));
+    columnHeader.append(year.nr, document.createElement("br"), "survey");
+    if (year.nr === currentYear) columnHeader.classList.add("current");
   });
+
+  const participationCells = [];
+  const participationBody = participationTable.createTBody();
+  [...participationQuestions].reverse().forEach(question => { // Latest year at the top
+    const row = participationBody.insertRow();
+    row.appendChild(createElement("th", `${question.label} event`));
+
+    alldata.forEach(year => {
+      const cell = row.insertCell();
+      if (parseInt(question.label) > parseInt(year.nr)) {
+        cell.classList.add("empty");
+        return;
+      }
+      // Pre-2026 data may still have the old answers (Dec, Later, Involved otherwise);
+      // those all mean "Yes" now, so anything non-empty that isn't "No" counts.
+      const yes = year.responses.filter(r => r[question.key] && r[question.key] !== "No").length;
+      const no = year.responses.filter(r => r[question.key] === "No").length;
+      const answered = yes + no;
+      if (answered === 0) {
+        cell.classList.add("empty");
+        return;
+      }
+      const percentage = yes / answered * 100;
+      cell.innerText = `${percentage.toFixed(0)}%`;
+      participationCells.push({ cell, percentage });
+      cell.title = `Survey ${year.nr}, AoC ${question.label}: ${yes} of ${answered} respondents (${percentage.toFixed(1)}%)`;
+    });
+  });
+
+  // Color is normalized to the range actually present in the data (so an empty 0-20%
+  // doesn't eat up the gradient). Hue goes from blue (low) to green with just a hint of
+  // yellow (high), and the opacity grows with the value as well.
+  const participationPercentages = participationCells.map(c => c.percentage);
+  const minPercentage = Math.min(...participationPercentages);
+  const maxPercentage = Math.max(...participationPercentages);
+  participationCells.forEach(({ cell, percentage }) => {
+    const t = maxPercentage > minPercentage ? (percentage - minPercentage) / (maxPercentage - minPercentage) : 1;
+    const hue = 215 - t * 115;
+    const opacity = 0.2 + 0.8 * Math.pow(t, 0.8);
+    cell.style.backgroundColor = `hsla(${hue.toFixed(0)}, 70%, 38%, ${opacity.toFixed(2)})`;
+  });
+
+  participationWrapper.appendChild(participationTable);
 
   ////////////////////////////////////////////////////////////////////////////////
   // responsesPerDay

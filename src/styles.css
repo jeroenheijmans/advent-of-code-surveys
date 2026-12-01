@@ -178,6 +178,76 @@ footer {
   background: var(--bg-dark);
 }
 
+.heatmap-title {
+  text-align: center;
+  font-size: 24px;
+  font-weight: normal;
+  margin: 0;
+}
+
+.heatmap-subtitle {
+  text-align: center;
+  font-size: 12px;
+  margin-bottom: 20px;
+  color: var(--fg-light);
+}
+
+.heatmap-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.heatmap {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.heatmap th,
+.heatmap td {
+  border: 1px solid rgba(255, 255, 255, 0.1); /* Same as the Chart.js grid lines */
+}
+
+.heatmap th {
+  font-weight: normal;
+  color: var(--fg-light);
+  padding: 2px 4px;
+}
+
+.heatmap tbody th {
+  text-align: right;
+  padding-right: 6px;
+}
+
+.heatmap tfoot th.current {
+  font-weight: bold;
+  color: var(--fg-lighter);
+}
+
+.heatmap td {
+  color: #fff;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.7);
+  padding: 2px 4px;
+  min-width: 2.6em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.heatmap td.empty {
+  background: transparent;
+}
+
 .chart-note {
   margin: 10px 0;
   padding-top: 10px;
@@ -342,5 +412,9 @@ footer {
 
   #charts, #intro {
     margin: 20px 10px;
+  }
+
+  .heatmap {
+    font-size: 0.6rem; /* ~70% of the normal 0.85rem */
   }
 }

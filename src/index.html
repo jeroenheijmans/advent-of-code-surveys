@@ -111,9 +111,11 @@
           <div class="chart-dump" id="leaderboardsPrivateDump"></div>
         </div>
         <div class="chart-container">
-          <canvas id="participationTiming" aria-describedby="participationTimingDescription"><p>Chart showing when respondents completed each of the AoC years</p></canvas>
+          <h3 class="heatmap-title">Previous Editions Participation</h3>
+          <div class="heatmap-subtitle">Percentage "Yes" for having done a previous event during that year.</div>
+          <div id="participationTiming" class="heatmap-wrapper" aria-describedby="participationTimingDescription"></div>
           <p id="participationTimingDescription" class="chart-description">
-            This stacked bar chart clearly shows that (logically) this survey is biased towards people who participate in 2025 in December itself. This year each question had a link to your stars for that year, so data might be a little more accurate. It's fun to see that more folks went back to do 2015 than 2016 and 2017: "you've gotta start at the beginning"?
+            Per survey year (columns), the percentage who solved days of each AoC year (rows).
           </p>
           <div class="chart-dump" id="participationTimingDump"></div>
         </div>
