@@ -192,8 +192,30 @@ function mutateDataSetsToGroupRestItemsUnderYValue(data, yThreshold) {
 // bars to appear in the order they are given in the lowest year, but it
 // might be hidden by default so we prefer forcing a sort by explicitly
 // setting labels from the most recent year.
+//
+// Items that cleared the threshold in an earlier year but are absent in the most
+// recent year (e.g. "Atom" for IDEs) are not in that year's data at all. If we
+// left them out of the labels, Chart.js would append them after everything else,
+// even after "Other...". So we slot them in just before "Other..." (or at the very
+// end if there is no "Other..."), ordered by their highest value in any year.
 function mutateDataAddLabelsToForceOrderForMostRecentYear(data) {
-  data.labels = data.datasets.at(-1).data.map(point => point.x)
+  const labels = data.datasets.at(-1).data.map(point => point.x);
+
+  const extras = data.datasets
+    .flatMap(ds => ds.data)
+    .filter(point => !labels.includes(point.x))
+    .reduce((result, point) => {
+      const existing = result.find(i => i.x === point.x);
+      if (existing) existing.y = Math.max(existing.y, point.y);
+      else result.push({ x: point.x, y: point.y });
+      return result;
+    }, [])
+    .toSorted((a, b) => b.y - a.y || a.x.localeCompare(b.x))
+    .map(i => i.x);
+
+  const otherIndex = labels.indexOf("Other...");
+  labels.splice(otherIndex === -1 ? labels.length : otherIndex, 0, ...extras);
+  data.labels = labels;
 }
 
 // It's nice to have nearly no dependencies, but wow building some html
