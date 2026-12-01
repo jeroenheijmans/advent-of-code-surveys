@@ -1,5 +1,5 @@
 const baseUrl = "";
-const currentYear = "2025";
+const currentYear = "2026";
 const years = [
   { nr: "2018", bgColor: "rgba(214, 58, 82, 0.2)", borderColor: "rgb(214, 58, 82, 0.75)", borderColorDimmed: "rgb(214, 58, 82, 0.25)", pointStyle: 'line' },
   { nr: "2019", bgColor: "rgba(224, 122, 42, 0.2)", borderColor: "rgb(224, 122, 42, 0.75)", borderColorDimmed: "rgb(224, 122, 42, 0.25)", pointStyle: 'crossRot' },
@@ -379,6 +379,40 @@ window.addEventListener("DOMContentLoaded", async () => {
   });
 
   ////////////////////////////////////////////////////////////////////////////////
+  // aiTools (new since 2026)
+  data = {
+    datasets: alldata.filter(year => year.nr >= "2026").map(year => ({
+      ...yearDatasetDefaults(year),
+      hidden: false,
+      responseCount: year.responses.length,
+      data: year
+        .responses
+        .reduce(multiAnswerReducer("AI_Tools"), [])
+        .map(percentageMapperFor(year))
+    }))
+  };
+
+  wireUpDataTableFor(data, "AI Tools", "aiTools");
+  mutateDataSetsToGroupRestItemsUnderYValue(data, 1);
+  data.datasets.forEach(ds => ds.data.sort(ySorterWithFixedEndItems(["Other..."])));
+  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
+
+  charts["aiTools"] = new Chart(getById("aiTools").getContext("2d"), {
+    type: "bar",
+    data,
+    options: {
+      plugins: {
+        ...chartTitle("[2026] AI Tools", "Multi-select: which AI tools (if any) do you use?"),
+        ...datalabelsYFormatter(),
+        legend: false,
+      },
+      scales: {
+        x: { ticks: { autoSkip: false, } }
+      },
+    },
+  });
+
+  ////////////////////////////////////////////////////////////////////////////////
   // operatingSystem
   data = {
     datasets: alldata.map(year => ({
@@ -510,13 +544,12 @@ window.addEventListener("DOMContentLoaded", async () => {
     { key: "Participates_in_2023", label: "2023" },
     { key: "Participates_in_2024", label: "2024" },
     { key: "Participates_in_2025", label: "2025" },
+    { key: "Participates_in_2026", label: "2026" },
   ];
 
   const participationOptions = [
-    { bgColor: "rgba(255, 200,   0, 0.6)", borderColor: "rgba(155, 128,   0, 0.9)", key: "No", },
-    { bgColor: "rgba(255,   0,   0, 0.6)", borderColor: "rgba(155,   0,   0, 0.9)", key: "Later", },
-    { bgColor: "rgba(  0, 128,   0, 0.6)", borderColor: "rgba(  0, 128,   0, 0.9)", key: "Dec", },
-    { bgColor: "rgba(  0, 128, 255, 0.6)", borderColor: "rgba(  0,  64, 155, 0.9)", key: "Involved otherwise", },
+    { bgColor: "rgba(255,  64,  64, 0.6)", borderColor: "rgba(155,  32,  32, 0.9)", key: "No", },
+    { bgColor: "rgba(  0, 128,   0, 0.6)", borderColor: "rgba(  0, 128,   0, 0.9)", key: "Yes", },
   ];
 
   data = {
@@ -550,7 +583,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     data,
     options: {
       plugins: {
-        ...chartTitle("Previous years: did you participate? (2025 data!)", ` ⚠ Showing data from ${currentYear} only!`),
+        ...chartTitle("Previous years: did you participate?", ` ⚠ Showing data from ${currentYear} only!`),
         ...datalabelsYFormatter({ withLabel: true, alwaysShow: true }),
       },
       scales: {
@@ -713,20 +746,20 @@ window.addEventListener("DOMContentLoaded", async () => {
   ////////////////////////////////////////////////////////////////////////////////
   // Emotions Overview Graph
   const emotions = [
-    { questionKey: "Emotions_EcstasyJoy",             questionTitle: "😁 [2025] Ecstasy and/or Joy 😁",            },
-    { questionKey: "Emotions_AdmirationTrust",        questionTitle: "🤩 [2025] Admiration and/or Trust 🤩",       },
-    { questionKey: "Emotions_TerrorFear",             questionTitle: "😱 [2025] Terror and/or Fear 😱",            },
-    { questionKey: "Emotions_AmazementSurprise",      questionTitle: "😲 [2025] Amazement and/or Surprise 😲",     },
-    { questionKey: "Emotions_GriefSadnessc",          questionTitle: "😭 [2025] Grief and/or Sadness 😭",          },
-    { questionKey: "Emotions_LoathingDisgust",        questionTitle: "🤮 [2025] Loathing and/or Disgust 🤮",       },
-    { questionKey: "Emotions_RageAnger",              questionTitle: "😡 [2025] Rage and/or Anger 😡",             },
-    { questionKey: "Emotions_VigilanceAnticipation",  questionTitle: "😬 [2025] Vigilance and/or Anticipation 😬", },
+    { questionKey: "Emotions_EcstasyJoy",             questionTitle: "😁 [2026] Ecstasy and/or Joy 😁",            },
+    { questionKey: "Emotions_AdmirationTrust",        questionTitle: "🤩 [2026] Admiration and/or Trust 🤩",       },
+    { questionKey: "Emotions_TerrorFear",             questionTitle: "😱 [2026] Terror and/or Fear 😱",            },
+    { questionKey: "Emotions_AmazementSurprise",      questionTitle: "😲 [2026] Amazement and/or Surprise 😲",     },
+    { questionKey: "Emotions_GriefSadnessc",          questionTitle: "😭 [2026] Grief and/or Sadness 😭",          },
+    { questionKey: "Emotions_LoathingDisgust",        questionTitle: "🤮 [2026] Loathing and/or Disgust 🤮",       },
+    { questionKey: "Emotions_RageAnger",              questionTitle: "😡 [2026] Rage and/or Anger 😡",             },
+    { questionKey: "Emotions_VigilanceAnticipation",  questionTitle: "😬 [2026] Vigilance and/or Anticipation 😬", },
   ];
 
-  const year2025Data = alldata.find(year => year.nr === "2025");
+  const year2026Data = alldata.find(year => year.nr === "2026");
 
   const filterOptions = ["OS", "Languages", "IDEs"]
-    .map(group => year2025Data.responses
+    .map(group => year2026Data.responses
       .map(r => r[group])
       .flat()
       .reduce((result, key) => {
@@ -754,7 +787,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     label: "Everyone",
     group: "",
     key: "everyone",
-    count: year2025Data.responses.length,
+    count: year2026Data.responses.length,
     func: (_response) => true,
   });
 
@@ -762,7 +795,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     label: "(hidden)",
     group: "",
     key: "hidden",
-    count: year2025Data.responses.length,
+    count: year2026Data.responses.length,
     func: (_response) => false,
   });
 
@@ -773,7 +806,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   ];
 
   function getEmotionsDatasetFor({ questionKey, label, backgroundColor, func}) {
-    const responses = year2025Data.responses.filter(func).filter(r => r[questionKey] !== "");
+    const responses = year2026Data.responses.filter(func).filter(r => r[questionKey] !== "");
     const set = {
       label,
       backgroundColor,
@@ -792,7 +825,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   }
 
   emotions.forEach(({ questionKey, questionTitle }) => {
-    if (!year2025Data) return;
+    if (!year2026Data) return;
     
     charts[`emotionsOverview_${questionKey}`] = new Chart(getById(`emotionsOverview_${questionKey}`).getContext("2d"), {
       type: "bar",
