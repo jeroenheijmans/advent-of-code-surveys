@@ -24,6 +24,7 @@ Chart.defaults.plugins.tooltip.callbacks.label = (context) => {
   if (context.dataset.data[context.dataIndex].isPercentage) label += "%";
   return label;
 };
+Chart.defaults.plugins.tooltip.callbacks.afterLabel = (context) => context.dataset.data[context.dataIndex].note ?? "";
 
 // Helpers
 const getById = (id) => document.getElementById(id);
@@ -181,57 +182,49 @@ function xSorterNumeric() {
   return (a, b) => parseInt(a.x) - parseInt(b.x);
 }
 
-// Apologies for this name, and apologies for such a "mutable" (mutant?) method
-// TODO: Wrangle some JavaScript to make this nicer, more functional...
-function mutateDataSetsToGroupRestItemsUnderYValue(data, yThreshold, minShownPerYear = 0) {
-  const shownDataPoints = data.datasets.flatMap(ds => [
-    ...ds.data.filter(i => i.y > yThreshold),
-    ...ds.data.toSorted((a, b) => b.y - a.y).slice(0, minShownPerYear),
-  ].map(i => i.x));
-  data.datasets.forEach(ds => ds.data = ds.data.reduce((result, current) => {
-    if (!shownDataPoints.includes(current.x)) {
-      let item = result.find(i => i.x === "Other...");
-      if (!item) {
-        item = { x: "Other...", y: 0, isPercentage: current.isPercentage };
-        result.push(item);
+const topBarsPlugin = {
+  id: "topBars",
+  defaults: { yThreshold: 0, maxBars: 13, minBars: 0 },
+  beforeUpdate(chart, _args, { yThreshold, maxBars, minBars }) {
+    const value = point => point?.total ?? point?.y ?? 0;
+    const yearDatasets = chart.data.datasets.filter(ds => ds.sourceData);
+    const visible = yearDatasets.filter(ds => chart.isDatasetVisible(chart.data.datasets.indexOf(ds)));
+    const considered = visible.length ? visible : yearDatasets;
+
+    const scores = new Map();
+    considered.forEach(ds => ds.sourceData.forEach(point =>
+      scores.set(point.x, Math.max(scores.get(point.x) ?? 0, value(point)))
+    ));
+
+    const shown = [...scores]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .filter(([_x, score], index) => score > yThreshold || index < minBars)
+      .slice(0, maxBars)
+      .map(([x]) => x);
+
+    const newest = considered.at(-1).sourceData;
+    const newestValue = x => value(newest.find(point => point.x === x));
+    const labels = shown.toSorted((a, b) => newestValue(b) - newestValue(a) || scores.get(b) - scores.get(a) || a.localeCompare(b));
+
+    yearDatasets.forEach(ds => {
+      ds.data = ds.sourceData.filter(point => shown.includes(point.x));
+      const rest = ds.sourceData.filter(point => !shown.includes(point.x));
+      if (rest.length > 0) {
+        const restCount = ds.responseAnswers.filter(answers => answers.some(answer => !shown.includes(answer))).length;
+        ds.data.push({
+          x: "Other...",
+          y: restCount / ds.responseAnswers.length * 100,
+          absolute: restCount,
+          isPercentage: true,
+          note: "Respondents with any answer not shown as its own bar",
+        });
       }
-      item.y += current.y;
-    } else {
-      result.push(current);
-    }
-    return result;
-  }, []));
-}
+    });
 
-// We sort datasets LTR from lowest year to most recent year. This causes
-// bars to appear in the order they are given in the lowest year, but it
-// might be hidden by default so we prefer forcing a sort by explicitly
-// setting labels from the most recent year.
-//
-// Items that cleared the threshold in an earlier year but are absent in the most
-// recent year (e.g. "Atom" for IDEs) are not in that year's data at all. If we
-// left them out of the labels, Chart.js would append them after everything else,
-// even after "Other...". So we slot them in just before "Other..." (or at the very
-// end if there is no "Other..."), ordered by their highest value in any year.
-function mutateDataAddLabelsToForceOrderForMostRecentYear(data) {
-  const labels = data.datasets.at(-1).data.map(point => point.x);
-
-  const extras = data.datasets
-    .flatMap(ds => ds.data)
-    .filter(point => !labels.includes(point.x))
-    .reduce((result, point) => {
-      const existing = result.find(i => i.x === point.x);
-      if (existing) existing.y = Math.max(existing.y, point.y);
-      else result.push({ x: point.x, y: point.y });
-      return result;
-    }, [])
-    .toSorted((a, b) => b.y - a.y || a.x.localeCompare(b.x))
-    .map(i => i.x);
-
-  const otherIndex = labels.indexOf("Other...");
-  labels.splice(otherIndex === -1 ? labels.length : otherIndex, 0, ...extras);
-  data.labels = labels;
-}
+    const hasOther = considered.some(ds => ds.data.some(point => point.x === "Other..."));
+    chart.data.labels = hasOther ? [...labels, "Other..."] : labels;
+  },
+};
 
 // It's nice to have nearly no dependencies, but wow building some html
 // without a framework or templating library is cumbersome. Anyways, it
@@ -355,6 +348,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   data = {
     datasets: alldata.map(year => ({
       ...yearDatasetDefaults(year),
+      responseAnswers: year.responses.map(r => r.Languages), // For topBarsPlugin's "Other..."
       responseCount: year.responses.length,
       data: year
         .responses
@@ -364,15 +358,15 @@ window.addEventListener("DOMContentLoaded", async () => {
   };
   
   wireUpDataTableFor(data, "Language", "language");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 2);
-  data.datasets.forEach(ds => ds.data.sort(ySorterWithFixedEndItems(["Other..."])));
-  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
+  data.datasets.forEach(ds => ds.sourceData = ds.data);
 
   charts["language"] = new Chart(getById("language").getContext("2d"), {
     type: "bar",
     data,
+    plugins: [topBarsPlugin],
     options: {
       plugins: {
+        topBars: { yThreshold: 2 },
         ...chartTitle("Language", "Multi-select: what languages do you use?"),
         ...datalabelsYFormatter(),
       },
@@ -387,6 +381,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   data = {
     datasets: alldata.map(year => ({
       ...yearDatasetDefaults(year),
+      responseAnswers: year.responses.map(r => r.IDEs), // For topBarsPlugin's "Other..."
       responseCount: year.responses.length,
       data: year
         .responses
@@ -396,15 +391,15 @@ window.addEventListener("DOMContentLoaded", async () => {
   };
   
   wireUpDataTableFor(data, "IDE", "ide");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 2);
-  data.datasets.forEach(ds => ds.data.sort(ySorterWithFixedEndItems(["Other..."])));
-  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
+  data.datasets.forEach(ds => ds.sourceData = ds.data);
 
   charts["ide"] = new Chart(getById("ide").getContext("2d"), {
     type: "bar",
     data,
+    plugins: [topBarsPlugin],
     options: {
       plugins: {
+        topBars: { yThreshold: 2 },
         ...chartTitle("IDE", "Multi-select: which IDEs do you use?"),
         ...datalabelsYFormatter(),
       },
@@ -420,6 +415,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     datasets: alldata.filter(year => year.nr >= "2026").map(year => ({
       ...yearDatasetDefaults(year),
       hidden: false,
+      responseAnswers: year.responses.map(r => r.AI_Tools), // For topBarsPlugin's "Other..."
       responseCount: year.responses.length,
       data: year
         .responses
@@ -429,15 +425,15 @@ window.addEventListener("DOMContentLoaded", async () => {
   };
 
   wireUpDataTableFor(data, "AI Tools", "aiTools");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 3, 6);
-  data.datasets.forEach(ds => ds.data.sort(ySorterWithFixedEndItems(["Other..."])));
-  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
+  data.datasets.forEach(ds => ds.sourceData = ds.data);
 
   charts["aiTools"] = new Chart(getById("aiTools").getContext("2d"), {
     type: "bar",
     data,
+    plugins: [topBarsPlugin],
     options: {
       plugins: {
+        topBars: { yThreshold: 3, minBars: 6 },
         ...chartTitle("AI Tools", "Question included since 2026. Multi-select: which AI tools (if any) do you use?"),
         ...datalabelsYFormatter(),
       },
@@ -453,6 +449,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   data = {
     datasets: alldata.map(year => ({
       ...yearDatasetDefaults(year),
+      responseAnswers: year.responses.map(r => [r.OS === "WSL" ? "Windows" : r.OS]), // For topBarsPlugin's "Other..."
       responseCount: year.responses.length,
       data: year
         .responses
@@ -480,18 +477,15 @@ window.addEventListener("DOMContentLoaded", async () => {
     windows.wslPart = { y: wsl.y, absolute: wsl.absolute };
   });
 
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 0.5);
-  data.datasets.forEach(ds => ds.data.sort(ySorterWithFixedEndItems(["Other..."])));
-  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
-
   // Now split into stacks: each year is one stack, with the Windows bar having an
-  // extra (hatched) top part for WSL. Everything else is a stack of 1.
+  // extra (hatched) top part for WSL. Everything else is a stack of 1. The topBars
+  // plugin picks bars from the base datasets' sourceData (by `total` for Windows).
   data.datasets = data.datasets.flatMap(ds => {
     const windows = ds.data.find(i => i.wslPart);
     const base = {
       ...ds,
       stack: ds.label,
-      data: ds.data.map(point => point.wslPart
+      sourceData: ds.data.map(point => point.wslPart
         ? { ...point, y: point.y - point.wslPart.y, absolute: point.absolute - point.wslPart.absolute, total: point.y, hasStackedPart: true }
         : point),
     };
@@ -510,8 +504,10 @@ window.addEventListener("DOMContentLoaded", async () => {
   charts["operatingSystem"] = new Chart(getById("operatingSystem").getContext("2d"), {
     type: "bar",
     data,
+    plugins: [topBarsPlugin],
     options: {
       plugins: {
+        topBars: { yThreshold: 0.5 },
         ...chartTitle("Operating System", "Single select: primary Operating System."),
         ...datalabelsYFormatter(),
         legend: {
@@ -562,6 +558,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   data = {
     datasets: alldata.map(year => ({
       ...yearDatasetDefaults(year),
+      responseAnswers: year.responses.map(r => r.Reason_for_participating), // For topBarsPlugin's "Other..."
       responseCount: year.responses.length,
       data: year
         .responses
@@ -571,15 +568,15 @@ window.addEventListener("DOMContentLoaded", async () => {
   };
   
   wireUpDataTableFor(data, "Reason for participating", "participationReason");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 2);
-  data.datasets.forEach(ds => ds.data.sort(ySorterWithFixedEndItems(["Other..."])));
-  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
+  data.datasets.forEach(ds => ds.sourceData = ds.data);
 
   charts["participationReason"] = new Chart(getById("participationReason").getContext("2d"), {
     type: "bar",
     data,
+    plugins: [topBarsPlugin],
     options: {
       plugins: {
+        topBars: { yThreshold: 2 },
         ...chartTitle("Reason for participating", "Multi-select: why do you participate?"),
         ...datalabelsYFormatter(),
       },
