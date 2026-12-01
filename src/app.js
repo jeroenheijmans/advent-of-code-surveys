@@ -136,27 +136,6 @@ function ySorterWithFixedEndItems(endItems = []) {
   };
 }
 
-function llmQuestionSorter() {
-  const order = [
-    "AI is horrible for AoC",
-    "AI is bad for AoC",
-    "Not again with AI",
-    "Uses zero AI",
-    "Uses some AI",
-    "AI is good for AoC",
-    "Uses lots of AI",
-    "AI is great for AoC",
-    "Submitted to our new AI overlords",
-    "Don't know what AI/LLM means",
-    "Other...",
-  ];
-
-  return (a, b) => {
-    if (a.x === b.x) return 0;
-    return order.indexOf(a.x) - order.indexOf(b.x);
-  };
-}
-
 function ySorter() {
   return ySorterWithFixedEndItems([]);
 }
@@ -320,7 +299,6 @@ window.addEventListener("DOMContentLoaded", async () => {
     getById("error").style.display = "block";
     getById("charts1").style.display = "none";
     getById("charts2").style.display = "none";
-    getById("charts3").style.display = "none";
     return;
   }
 
@@ -636,106 +614,6 @@ window.addEventListener("DOMContentLoaded", async () => {
 
 
   ////////////////////////////////////////////////////////////////////////////////
-  // 2024 Specific Question
-  const colorsForLLMQuestion = {
-    positive: "rgb(40, 188, 86, 0.75)",
-    neutral: "rgb(188, 188, 86, 0.75)",
-    negative: "rgb(188, 40, 86, 0.75)",
-    other: "rgb(60, 106, 208, 0.75)",
-  }
-  data = {
-    datasets: alldata.filter(year => year.nr === "2024").map(year => ({
-      ...yearDatasetDefaults(year),
-      hidden: false,
-      borderColor: "rgba(0, 0, 0, 0.8)",
-      backgroundColor: [
-        // Hard-coded, the 2024 data won't change anymore anyways
-        colorsForLLMQuestion.negative, // ai is horrible
-        colorsForLLMQuestion.negative, // ai is bad
-        colorsForLLMQuestion.negative, // not again
-        colorsForLLMQuestion.neutral, // zero ai
-        colorsForLLMQuestion.positive, // use some
-        colorsForLLMQuestion.positive, // ai is good
-        colorsForLLMQuestion.positive, // use lots
-        colorsForLLMQuestion.positive, // ai is great
-        colorsForLLMQuestion.other, // what does it mean
-        colorsForLLMQuestion.other, // submitted
-        colorsForLLMQuestion.other, // other
-      ],
-      responseCount: year.responses.length,
-      data: year
-        .responses
-        .reduce(multiAnswerReducer("Year_specific_2024_AI_and_LLM_thoughts"), [])
-        .map(percentageMapperFor(year))
-    }))
-  };
-  
-  wireUpDataTableFor(data, "Thoughts about AI and LLM's", "yearSpecificQuestion2024");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 0.5);
-  data.datasets.forEach(ds => ds.data.sort(llmQuestionSorter()));
-  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
-
-  charts["yearSpecificQuestion2024"] = new Chart(getById("yearSpecificQuestion2024").getContext("2d"), {
-    type: "bar",
-    data,
-    options: {
-      plugins: {
-        ...chartTitle("[2024] Thoughts on AI and LLM's", "Multi-select: anno 2024 in context of AoC, what are your thoughts on AI and LLM's?"),
-        ...datalabelsYFormatter(),
-        legend: false,
-      },
-    },
-  });
-
-
-  ////////////////////////////////////////////////////////////////////////////////
-  // 2023 Specific Question
-  data = {
-    datasets: alldata.filter(year => year.nr === "2023").map(year => ({
-      ...yearDatasetDefaults(year),
-      hidden: false,
-      borderColor: "rgba(0, 0, 0, 0.8)",
-      backgroundColor: [
-        // Hard-coded, the 2024 data won't change anymore anyways
-        colorsForLLMQuestion.negative, // ai is horrible
-        colorsForLLMQuestion.negative, // ai is bad
-        colorsForLLMQuestion.negative, // not again
-        colorsForLLMQuestion.neutral, // zero ai
-        colorsForLLMQuestion.positive, // use some
-        colorsForLLMQuestion.positive, // ai is good
-        colorsForLLMQuestion.positive, // use lots
-        colorsForLLMQuestion.positive, // ai is great
-        colorsForLLMQuestion.other, // what does it mean
-        colorsForLLMQuestion.other, // submitted
-        colorsForLLMQuestion.other, // other
-      ],
-      responseCount: year.responses.length,
-      data: year
-        .responses
-        .reduce(multiAnswerReducer("Year_specific_2023_AI_and_LLM_thoughts"), [])
-        .map(percentageMapperFor(year))
-    }))
-  };
-  
-  wireUpDataTableFor(data, "Thoughts about AI and LLM's", "yearSpecificQuestion2023");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 0.5);
-  data.datasets.forEach(ds => ds.data.sort(llmQuestionSorter()));
-  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
-
-  charts["yearSpecificQuestion2023"] = new Chart(getById("yearSpecificQuestion2023").getContext("2d"), {
-    type: "bar",
-    data,
-    options: {
-      plugins: {
-        ...chartTitle("[2023] Thoughts on AI and LLM's", "Multi-select: anno 2023 in context of AoC, what are your thoughts on AI and LLM's?"),
-        ...datalabelsYFormatter(),
-        legend: false,
-      },
-    },
-  });
-
-
-  ////////////////////////////////////////////////////////////////////////////////
   // Emotions Overview Graph
   const emotions = [
     { questionKey: "Emotions_EcstasyJoy",             questionTitle: "😁 [2026] Ecstasy and/or Joy 😁",            },
@@ -940,8 +818,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   function toggleYear(year, visible) {
     for (let key in charts) {
       if (key === "responsesPerDay") continue; // Allows for indivindual toggling
-      if (key === "yearSpecificQuestion2023") continue; // Never toggle 2023-specific question
-      if (key === "yearSpecificQuestion2024") continue; // Never toggle 2024-specific question
       charts[key].data.datasets.forEach((dataset) =>{
         if (dataset.label === year) {
           const idx = charts[key].data.datasets.indexOf(dataset);
