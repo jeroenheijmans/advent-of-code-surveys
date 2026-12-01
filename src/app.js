@@ -402,12 +402,12 @@ window.addEventListener("DOMContentLoaded", async () => {
     data,
     options: {
       plugins: {
-        ...chartTitle("[2026] AI Tools", "Multi-select: which AI tools (if any) do you use?"),
+        ...chartTitle("AI Tools", "Question included since 2026. Multi-select: which AI tools (if any) do you use?"),
         ...datalabelsYFormatter(),
-        legend: false,
       },
       scales: {
-        x: { ticks: { autoSkip: false, } }
+        x: { ticks: { autoSkip: false, } },
+        y: { min: 0, max: 100 },
       },
     },
   });
