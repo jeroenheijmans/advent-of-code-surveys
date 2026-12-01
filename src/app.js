@@ -743,28 +743,32 @@ window.addEventListener("DOMContentLoaded", async () => {
   ////////////////////////////////////////////////////////////////////////////////
   // Emotions Overview Graph
   const emotions = [
-    { questionKey: "Emotions_EcstasyJoy",             questionTitle: "😁 [2026] Ecstasy and/or Joy 😁",            },
-    { questionKey: "Emotions_AdmirationTrust",        questionTitle: "🤩 [2026] Admiration and/or Trust 🤩",       },
-    { questionKey: "Emotions_TerrorFear",             questionTitle: "😱 [2026] Terror and/or Fear 😱",            },
-    { questionKey: "Emotions_AmazementSurprise",      questionTitle: "😲 [2026] Amazement and/or Surprise 😲",     },
-    { questionKey: "Emotions_GriefSadnessc",          questionTitle: "😭 [2026] Grief and/or Sadness 😭",          },
-    { questionKey: "Emotions_LoathingDisgust",        questionTitle: "🤮 [2026] Loathing and/or Disgust 🤮",       },
-    { questionKey: "Emotions_RageAnger",              questionTitle: "😡 [2026] Rage and/or Anger 😡",             },
-    { questionKey: "Emotions_VigilanceAnticipation",  questionTitle: "😬 [2026] Vigilance and/or Anticipation 😬", },
+    { questionKey: "Emotions_EcstasyJoy",             questionTitle: "😁 Ecstasy and/or Joy 😁",            },
+    { questionKey: "Emotions_AdmirationTrust",        questionTitle: "🤩 Admiration and/or Trust 🤩",       },
+    { questionKey: "Emotions_TerrorFear",             questionTitle: "😱 Terror and/or Fear 😱",            },
+    { questionKey: "Emotions_AmazementSurprise",      questionTitle: "😲 Amazement and/or Surprise 😲",     },
+    { questionKey: "Emotions_GriefSadnessc",          questionTitle: "😭 Grief and/or Sadness 😭",          },
+    { questionKey: "Emotions_LoathingDisgust",        questionTitle: "🤮 Loathing and/or Disgust 🤮",       },
+    { questionKey: "Emotions_RageAnger",              questionTitle: "😡 Rage and/or Anger 😡",             },
+    { questionKey: "Emotions_VigilanceAnticipation",  questionTitle: "😬 Vigilance and/or Anticipation 😬", },
   ];
 
-  const year2026Data = alldata.find(year => year.nr === "2026");
+  const emotionYears = alldata
+    .filter(year => year.responses.some(r => r[emotions[0].questionKey] !== undefined))
+    .toSorted((a, b) => b.nr.localeCompare(a.nr));
+  const latestEmotionYear = emotionYears[0]?.nr;
+  const emotionSetCount = 3;
+  const minCohortSize = 2;
 
   const filterOptions = ["OS", "Languages", "IDEs"]
-    .map(group => year2026Data.responses
-      .map(r => r[group])
-      .flat()
-      .reduce((result, key) => {
+    .map(group => emotionYears
+      .flatMap(year => year.responses.flatMap(r => [r[group]].flat()).map(key => ({ year: year.nr, key })))
+      .reduce((result, { year, key }) => {
         const label = `${key}`;
         let wrapper = result.find(i => i.label === label);
         if (!wrapper) {
           wrapper = {
-            count: 0,
+            counts: {},
             group,
             label,
             key: sluggify(group, label),
@@ -772,19 +776,21 @@ window.addEventListener("DOMContentLoaded", async () => {
           };
           result.push(wrapper);
         }
-        wrapper.count++;
+        wrapper.counts[year] = (wrapper.counts[year] || 0) + 1;
         return result;
       }, [])
-      .filter(i => i.count >= 2)
+      .filter(i => Object.values(i.counts).some(count => count >= minCohortSize))
       .toSorted((a, b) => a.label.localeCompare(b.label))
     )
     .flat();
+
+  const totalCounts = Object.fromEntries(emotionYears.map(year => [year.nr, year.responses.length]));
 
   filterOptions.unshift({
     label: "Everyone",
     group: "",
     key: "everyone",
-    count: year2026Data.responses.length,
+    counts: totalCounts,
     func: (_response) => true,
   });
 
@@ -792,7 +798,8 @@ window.addEventListener("DOMContentLoaded", async () => {
     label: "(hidden)",
     group: "",
     key: "hidden",
-    count: year2026Data.responses.length,
+    counts: totalCounts,
+    isPlaceholder: true,
     func: (_response) => false,
   });
 
@@ -802,28 +809,30 @@ window.addEventListener("DOMContentLoaded", async () => {
     { backgroundColor: "rgba(90, 225, 0, 0.7)" },
   ];
 
-  function getEmotionsDatasetFor({ questionKey, label, backgroundColor, func}) {
-    const responses = year2026Data.responses.filter(func).filter(r => r[questionKey] !== "");
+  function getEmotionsDatasetFor({ questionKey, yearNr, filterOption, backgroundColor }) {
+    const yearData = emotionYears.find(year => year.nr === yearNr);
+    const responses = yearData.responses.filter(filterOption.func).filter(r => r[questionKey] !== "");
     const set = {
-      label,
-      backgroundColor,
+      label: filterOption.label,
+      backgroundColor: yearNr === latestEmotionYear ? backgroundColor : hatchPattern(backgroundColor, "rgba(0, 0, 0, 1)"),
       borderColor: "rgba(0, 0, 0, 0.5)",
       borderWidth: 1,
       responseCount: responses.length,
-      hidden: label === "(hidden)",
+      hidden: !!filterOption.isPlaceholder,
+      isPlaceholder: !!filterOption.isPlaceholder,
       data: responses
         .reduce(singleAnswerReducer(questionKey), [])
         .map(percentageMapperFor({responses}))
         .sort(xSorterNumeric())
     };
     const avg = set.data.reduce((result, next) => result + (parseInt(next.x) * next.y / 100), 0);
-    set.label = `${set.label} (avg = ${avg.toFixed(1)})`
+    set.label = `${yearNr} · ${set.label} (avg = ${avg.toFixed(1)})`
     return set;
   }
 
   emotions.forEach(({ questionKey, questionTitle }) => {
-    if (!year2026Data) return;
-    
+    if (!latestEmotionYear) return;
+
     charts[`emotionsOverview_${questionKey}`] = new Chart(getById(`emotionsOverview_${questionKey}`).getContext("2d"), {
       type: "bar",
       data: {
@@ -841,9 +850,7 @@ window.addEventListener("DOMContentLoaded", async () => {
           datalabels: { display: false },
           legend: {
             labels: {
-              filter: function(legendItem, data) {
-                return !legendItem.text.startsWith("(hidden)");
-              }
+              filter: (legendItem, data) => !data.datasets[legendItem.datasetIndex].isPlaceholder,
             }
           },
         },
@@ -851,33 +858,56 @@ window.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
-  function toggleEmotionOption(targetOption, dataSetIndex) {
-    const i = dataSetIndex;
+  function updateEmotionSet(i) {
+    const yearNr = getById(`emotionYear${i}`).value;
+    const filterOption = filterOptions.find(o => o.key === getById(`emotionFilter${i}`).value);
+    getById(`emotionYear${i}`).disabled = !!filterOption.isPlaceholder;
     emotions.forEach(({questionKey}) => {
-      const filterOption = filterOptions.find(o => o.key === targetOption);
       const chart = charts[`emotionsOverview_${questionKey}`];
       chart.data.datasets[i] = getEmotionsDatasetFor({
         questionKey,
-        label: filterOption.label,
+        yearNr,
+        filterOption,
         backgroundColor: emotionsPalette[i].backgroundColor,
-        func: filterOption.func
       });
       chart.update();
     });
   }
 
-  for (let i = 0; i < 3; i++) {
+  function refreshCohortOptions(i) {
+    const yearNr = getById(`emotionYear${i}`).value;
+    getById(`emotionFilter${i}`).querySelectorAll("option").forEach(optionElement => {
+      const option = filterOptions.find(o => o.key === optionElement.value);
+      if (option.isPlaceholder) return;
+      const count = option.counts[yearNr] || 0;
+      optionElement.innerText = `${option.label} - (${count} respondents)`;
+      optionElement.disabled = count < minCohortSize;
+    });
+  }
+
+  for (let i = 0; i < emotionSetCount && latestEmotionYear; i++) {
     const wrapperForDropdown = createElement("div");
     const filterLabel = createElement("label", `Set ${i + 1}:`)
+    const yearDropdown = createElement("select");
     const filterDropdown = createElement("select");
 
     wrapperForDropdown.appendChild(filterLabel);
+    wrapperForDropdown.appendChild(yearDropdown);
     wrapperForDropdown.appendChild(filterDropdown);
     wrapperForDropdown.classList = "emotions-wrapper";
 
+    yearDropdown.id = `emotionYear${i}`;
+    yearDropdown.setAttribute("aria-label", `Set ${i + 1} survey year`);
+    filterLabel.setAttribute("for", `emotionYear${i}`);
+    emotionYears.forEach(year => {
+      const optionElement = createElement("option", year.nr);
+      optionElement.value = year.nr;
+      yearDropdown.appendChild(optionElement);
+    });
+
     filterDropdown.classList ="glowing";
     filterDropdown.id = `emotionFilter${i}`;
-    filterLabel.setAttribute("for", `emotionFilter${i}`);
+    filterDropdown.setAttribute("aria-label", `Set ${i + 1} respondent group`);
 
     let optGroup = null;
 
@@ -887,9 +917,9 @@ window.addEventListener("DOMContentLoaded", async () => {
         optGroup.label = option.group;
         filterDropdown.appendChild(optGroup);
       }
-      const optionElement = createElement("option", option.label.startsWith("(hidden)") ? "(hidden)" : `${option.label} - (${option.count} respondents)`);
+      const optionElement = createElement("option", option.label);
       optionElement.value = option.key;
-      
+
       if (option.group === "") filterDropdown.appendChild(optionElement);
       else optGroup.appendChild(optionElement);
     });
@@ -898,13 +928,16 @@ window.addEventListener("DOMContentLoaded", async () => {
       setTimeout(() => document.querySelectorAll(".glowing").forEach(el => el.classList.remove("glowing")), 2000);
     });
 
-    filterDropdown.addEventListener("change", event => {
-      const targetOption = event.target.value;
-      toggleEmotionOption(targetOption, i);
-      setQueryParam(`ef${i}`, targetOption, "section-emotions");
+    yearDropdown.addEventListener("change", () => {
+      refreshCohortOptions(i);
+      updateEmotionSet(i);
+      setQueryParam(`ey${i}`, yearDropdown.value, "section-emotions");
     });
 
-    if (i === 0) filterDropdown.value = "Everyone"
+    filterDropdown.addEventListener("change", () => {
+      updateEmotionSet(i);
+      setQueryParam(`ef${i}`, filterDropdown.value, "section-emotions");
+    });
 
     getById("emotion-selects").appendChild(wrapperForDropdown);
   }
@@ -916,6 +949,11 @@ window.addEventListener("DOMContentLoaded", async () => {
     return filterOptions.find(o => o.key === value) ? value : null;
   }
 
+  function getYearParam(name) {
+    const value = params.get(name);
+    return emotionYears.find(year => year.nr === value) ? value : null;
+  }
+
   function setQueryParam(name, value, hashFragment = null) {
     const url = new URL(window.location);
     const params = url.searchParams;
@@ -925,19 +963,17 @@ window.addEventListener("DOMContentLoaded", async () => {
     window.history.pushState({}, '', url.toString());
   }
   
-  const filter0 = getParam("ef0") || "everyone";
-  const filter1 = getParam("ef1") || "hidden";
-  const filter2 = getParam("ef2") || "hidden";
+  const hasEmotionParams = [...params.keys()].some(key => /^e[fy]\d$/.test(key));
+  const defaultEmotionSets = hasEmotionParams
+    ? [{ filter: "everyone", year: latestEmotionYear }]
+    : emotionYears.slice(0, 2).map(year => ({ filter: "everyone", year: year.nr }));
 
-  function initializeEmotionFilter(i, key) {
-    const select = getById(`emotionFilter${i}`);
-    select.value = key;
-    toggleEmotionOption(key, i);
+  for (let i = 0; i < emotionSetCount && latestEmotionYear; i++) {
+    getById(`emotionYear${i}`).value = getYearParam(`ey${i}`) || defaultEmotionSets[i]?.year || latestEmotionYear;
+    getById(`emotionFilter${i}`).value = getParam(`ef${i}`) || defaultEmotionSets[i]?.filter || "hidden";
+    refreshCohortOptions(i);
+    updateEmotionSet(i);
   }
-
-  initializeEmotionFilter(0, filter0);
-  initializeEmotionFilter(1, filter1);
-  initializeEmotionFilter(2, filter2);
 
   ////////////////////////////////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////////
