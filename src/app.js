@@ -77,6 +77,10 @@ function chartTitle(text, subtitle) {
   };
 }
 
+function tickLabelWithParenthesesOnNewLine(value) {
+  return this.getLabelForValue(value).split(/ (?=\([^()]*\)$)/);
+}
+
 function scaleWithText(text) {
   return {
     title: {
@@ -179,8 +183,11 @@ function xSorterNumeric() {
 
 // Apologies for this name, and apologies for such a "mutable" (mutant?) method
 // TODO: Wrangle some JavaScript to make this nicer, more functional...
-function mutateDataSetsToGroupRestItemsUnderYValue(data, yThreshold) {
-  const shownDataPoints = data.datasets.map(ds => ds.data.filter(i => i.y > yThreshold).map(i => i.x)).flat();
+function mutateDataSetsToGroupRestItemsUnderYValue(data, yThreshold, minShownPerYear = 0) {
+  const shownDataPoints = data.datasets.flatMap(ds => [
+    ...ds.data.filter(i => i.y > yThreshold),
+    ...ds.data.toSorted((a, b) => b.y - a.y).slice(0, minShownPerYear),
+  ].map(i => i.x));
   data.datasets.forEach(ds => ds.data = ds.data.reduce((result, current) => {
     if (!shownDataPoints.includes(current.x)) {
       let item = result.find(i => i.x === "Other...");
@@ -422,7 +429,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   };
 
   wireUpDataTableFor(data, "AI Tools", "aiTools");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 1);
+  mutateDataSetsToGroupRestItemsUnderYValue(data, 3, 6);
   data.datasets.forEach(ds => ds.data.sort(ySorterWithFixedEndItems(["Other..."])));
   mutateDataAddLabelsToForceOrderForMostRecentYear(data);
 
@@ -435,7 +442,7 @@ window.addEventListener("DOMContentLoaded", async () => {
         ...datalabelsYFormatter(),
       },
       scales: {
-        x: { ticks: { autoSkip: false, } },
+        x: { ticks: { autoSkip: false, callback: tickLabelWithParenthesesOnNewLine } },
         y: { min: 0, max: 100 },
       },
     },
