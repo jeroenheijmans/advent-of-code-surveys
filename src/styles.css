@@ -159,7 +159,8 @@ footer {
 .charts {
   margin: 20px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, ...) instead of 1fr, so a (fixed pixel width) canvas can't keep its column from shrinking */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   margin-bottom: 60px;
 }
@@ -173,9 +174,18 @@ footer {
 }
 
 .chart-container {
+  min-width: 0;
+  container-type: inline-size; /* Enables cqi units for .chart-canvas */
   padding: 10px;
   border: 1px solid var(--bg-darkest);
   background: var(--bg-dark);
+}
+
+/* Dedicated, relatively positioned wrapper Chart.js sizes the canvas to (maintainAspectRatio is off).
+ * Height follows the container's width (1.75:1), capped to keep charts within the viewport's height. */
+.chart-canvas {
+  position: relative;
+  height: clamp(300px, calc(100cqi / 1.75), 65vh);
 }
 
 .heatmap-title {
@@ -369,7 +379,7 @@ footer {
 
 @media (max-width: 1400px) {
   .charts {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -384,6 +394,10 @@ footer {
 
   .datatable {
     font-size: 0.7rem;
+  }
+
+  .chart-canvas {
+    height: clamp(300px, 100cqi, 75vh);
   }
 
   .datatable th,

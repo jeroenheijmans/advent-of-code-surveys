@@ -16,7 +16,7 @@ Chart.register(ChartDataLabels);
 
 Chart.defaults.color = "#E0DEDE";
 Chart.defaults.scale.grid.color = "rgba(255, 255, 255, 0.1)";
-Chart.defaults.aspectRatio = Math.min(screen.width, window.innerWidth) < 960 ? 1.00 : 1.75; // TODO: Evaluate this on screen resize
+Chart.defaults.maintainAspectRatio = false; // Sizes come from the .chart-canvas wrapper's CSS, which follows viewport resizes
 Chart.defaults.plugins.tooltip.callbacks.label = (context) => {
   let label = context.dataset.label || "";
   if (label) label += ": ";
