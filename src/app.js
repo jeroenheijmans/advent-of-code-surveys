@@ -495,36 +495,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   });
 
   ////////////////////////////////////////////////////////////////////////////////
-  // leaderboardsGlobal
-  data = {
-    datasets: alldata.filter(year => year.nr < "2025").map(year => ({
-      ...yearDatasetDefaults(year),
-      responseCount: year.responses.length,
-      data: year
-        .responses
-        .reduce(singleAnswerReducer("Global_Leaderboard_Participation"), [])
-        .map(percentageMapperFor(year))
-    }))
-  };
-  
-  wireUpDataTableFor(data, "Global Leaderboard Participation", "leaderboardsGlobal", year => year.nr < "2025");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 0.5);
-  data.datasets.forEach(ds => ds.data.sort(ySorterWithFixedEndItems(["Other..."])));
-  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
-
-  charts["leaderboardsGlobal"] = new Chart(getById("leaderboardsGlobal").getContext("2d"), {
-    type: "bar",
-    data,
-    options: {
-      scales: { y: { suggestedMax: 50 } },
-      plugins: {
-        ...chartTitle("[2024 and before] Global Leaderboard Participation", "Why you are (not) participating on the global leaderboard."),
-        ...datalabelsYFormatter(),
-      },
-    },
-  });
-
-  ////////////////////////////////////////////////////////////////////////////////
   // leaderboardsPrivate
   data = {
     datasets: alldata.map(year => ({
