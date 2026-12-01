@@ -34,23 +34,31 @@ function sluggify() {
   return [...arguments].map(a => `${a}`.toLowerCase().replace(/\s+/g, '-')).join('-');
 }
 
+function visibleYearDatasetCount(chart) {
+  return chart.data.datasets.filter((ds, i) => !ds.isStackedPart && chart.isDatasetVisible(i)).length;
+}
+
 function datalabelsYFormatter(options = { withLabel: false, alwaysShow: false }) {
   return {
     datalabels: {
-      anchor: (context) => context.chart.getVisibleDatasetCount() <= 1 ? "end" : "center",
-      align: (context) => context.chart.getVisibleDatasetCount() <= 1 ? "end" : "center",
-      display: (context) => options.alwaysShow || context.chart.getVisibleDatasetCount() <= 3,
+      anchor: (context) => visibleYearDatasetCount(context.chart) <= 1 ? "end" : "center",
+      align: (context) => visibleYearDatasetCount(context.chart) <= 1 ? "end" : "center",
+      display: (context) => options.alwaysShow || visibleYearDatasetCount(context.chart) <= 3,
       color: "rgba(255, 255, 255, 0.8)",
       textAlign: "center",
       rotation: (context) => {
         if (options.alwaysShow) return 0;
-        const visibleDataSets = context.chart.getVisibleDatasetCount()
+        const visibleDataSets = visibleYearDatasetCount(context.chart)
         return visibleDataSets <= 1 ? 0 : visibleDataSets <= 3 ? -90 : 0
       },
-      formatter: (value, ctx) => value.y
-        ? (value.isPercentage ? value.y.toFixed(1) + "%" : value.y) 
-          + (options.withLabel ? `\n(${ctx.dataset.label})` : "")
-        : "",
+      formatter: (value, ctx) => {
+        if (value.hasStackedPart) return ""; // The top part of the stack shows the total
+        const y = value.total ?? value.y;
+        return y
+          ? (value.isPercentage ? y.toFixed(1) + "%" : y)
+            + (options.withLabel ? `\n(${ctx.dataset.label})` : "")
+          : "";
+      },
     }
   };
 }
@@ -77,6 +85,27 @@ function scaleWithText(text) {
       text,
     }
   };
+}
+
+// Diagonal stripes in `stripeColor` on top of `fillColor`, as a (canvas) pattern fill
+function hatchPattern(fillColor, stripeColor) {
+  const size = 8;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = fillColor;
+  ctx.fillRect(0, 0, size, size);
+  ctx.strokeStyle = stripeColor;
+  ctx.globalAlpha = 0.2; // Halves the stripe color's own alpha, to keep the stripes subtle
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  // Three segments so the diagonal tiles seamlessly:
+  ctx.moveTo(-2, size + 2); ctx.lineTo(size + 2, -2);
+  ctx.moveTo(-2, 2); ctx.lineTo(2, -2);
+  ctx.moveTo(size - 2, size + 2); ctx.lineTo(size + 2, size - 2);
+  ctx.stroke();
+  return ctx.createPattern(canvas, "repeat");
 }
 
 function yearDatasetDefaults(year) {
@@ -426,9 +455,51 @@ window.addEventListener("DOMContentLoaded", async () => {
   };
 
   wireUpDataTableFor(data, "Operating System", "operatingSystem");
+
+  // "WSL" gets merged into the "Windows" bar (as the top part of a stack) for every
+  // year. First we fold WSL into Windows, so sorting and the "Other..." threshold
+  // work on the combined total. We remember the WSL part so we can split it again.
+  data.datasets.forEach(ds => {
+    const wslIndex = ds.data.findIndex(i => i.x === "WSL");
+    if (wslIndex === -1) return;
+    const [wsl] = ds.data.splice(wslIndex, 1);
+    let windows = ds.data.find(i => i.x === "Windows");
+    if (!windows) {
+      windows = { x: "Windows", y: 0, absolute: 0, isPercentage: wsl.isPercentage };
+      ds.data.push(windows);
+    }
+    windows.y += wsl.y;
+    windows.absolute += wsl.absolute;
+    windows.wslPart = { y: wsl.y, absolute: wsl.absolute };
+  });
+
   mutateDataSetsToGroupRestItemsUnderYValue(data, 0.5);
   data.datasets.forEach(ds => ds.data.sort(ySorterWithFixedEndItems(["Other..."])));
-  
+  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
+
+  // Now split into stacks: each year is one stack, with the Windows bar having an
+  // extra (hatched) top part for WSL. Everything else is a stack of 1.
+  data.datasets = data.datasets.flatMap(ds => {
+    const windows = ds.data.find(i => i.wslPart);
+    const base = {
+      ...ds,
+      stack: ds.label,
+      data: ds.data.map(point => point.wslPart
+        ? { ...point, y: point.y - point.wslPart.y, absolute: point.absolute - point.wslPart.absolute, total: point.y, hasStackedPart: true }
+        : point),
+    };
+    if (!windows) return [base];
+    const wslPart = {
+      ...ds,
+      isStackedPart: true,
+      stack: ds.label,
+      backgroundColor: hatchPattern(ds.backgroundColor, ds.borderColor),
+      datalabels: { anchor: "end", align: "end" },
+      data: [{ x: "Windows", y: windows.wslPart.y, absolute: windows.wslPart.absolute, isPercentage: windows.isPercentage, total: windows.y }],
+    };
+    return [base, wslPart];
+  });
+
   charts["operatingSystem"] = new Chart(getById("operatingSystem").getContext("2d"), {
     type: "bar",
     data,
@@ -436,9 +507,45 @@ window.addEventListener("DOMContentLoaded", async () => {
       plugins: {
         ...chartTitle("Operating System", "Single select: primary Operating System."),
         ...datalabelsYFormatter(),
+        legend: {
+          // Only years in the legend (not the WSL parts), toggling a year toggles both parts
+          labels: { filter: (item, chartData) => !chartData.datasets[item.datasetIndex].isStackedPart },
+          onClick: (_event, item, legend) => {
+            const chart = legend.chart;
+            const visible = !chart.isDatasetVisible(item.datasetIndex);
+            chart.data.datasets.forEach((ds, i) => {
+              if (ds.label === item.text) chart.setDatasetVisibility(i, visible);
+            });
+            chart.update();
+          },
+        },
+        tooltip: {
+          callbacks: {
+            label: (context) => {
+              const point = context.dataset.data[context.dataIndex];
+              const suffix = point.isPercentage ? "%" : "";
+              const what = context.dataset.isStackedPart ? " (WSL part)" : point.hasStackedPart ? " (excluding WSL)" : "";
+              return `${context.dataset.label}${what}: ${context.formattedValue}${suffix}`;
+            },
+            afterLabel: (context) => {
+              const point = context.dataset.data[context.dataIndex];
+              return point.total !== undefined ? `Windows total, including WSL: ${point.total.toFixed(1)}${point.isPercentage ? "%" : ""}` : "";
+            },
+          },
+        },
       },
       scales: {
-        y: scaleWithText("Number of responses"),
+        x: {
+          stacked: true,
+          ticks: {
+            // The "Windows" bar includes WSL as the hatched top part of the stack
+            callback: function(value) {
+              const label = this.getLabelForValue(value);
+              return label === "Windows" ? ["Windows (+WSL)", "Windows (plain)"] : label;
+            },
+          },
+        },
+        y: { ...scaleWithText("Number of responses"), stacked: true },
       },
     },
   });
