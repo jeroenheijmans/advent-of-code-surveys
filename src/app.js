@@ -367,7 +367,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     options: {
       plugins: {
         topBars: { yThreshold: 2 },
-        ...chartTitle("Language", "Multi-select: what languages do you use?"),
+        ...chartTitle("Primary Language(s)", "multi-select"),
         ...datalabelsYFormatter(),
       },
       scales: {
@@ -400,7 +400,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     options: {
       plugins: {
         topBars: { yThreshold: 2 },
-        ...chartTitle("IDE", "Multi-select: which IDEs do you use?"),
+        ...chartTitle("Primary IDE(s)", "multi-select"),
         ...datalabelsYFormatter(),
       },
       scales: {
@@ -434,7 +434,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     options: {
       plugins: {
         topBars: { yThreshold: 3, minBars: 6 },
-        ...chartTitle("AI Tools", "Question included since 2026. Multi-select: which AI tools (if any) do you use?"),
+        ...chartTitle("Primary AI Tool(s)", "multi-select; question available since 2026 only"),
         ...datalabelsYFormatter(),
       },
       scales: {
@@ -508,7 +508,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     options: {
       plugins: {
         topBars: { yThreshold: 0.5 },
-        ...chartTitle("Operating System", "Single select: primary Operating System."),
+        ...chartTitle("Primary OS", "single select"),
         ...datalabelsYFormatter(),
         legend: {
           // Only years in the legend (not the WSL parts), toggling a year toggles both parts
@@ -577,7 +577,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     options: {
       plugins: {
         topBars: { yThreshold: 2 },
-        ...chartTitle("Reason for participating", "Multi-select: why do you participate?"),
+        ...chartTitle("I participate in Advent of Code...", "multi-select"),
         ...datalabelsYFormatter(),
       },
     },
@@ -605,7 +605,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     data,
     options: {
       plugins: {
-        ...chartTitle("Private Leaderboards", "Number of private leaderboards you're active on"),
+        ...chartTitle("Private Leaderboards", "Single-select; how many *private* leaderboards are you active in?"),
         ...datalabelsYFormatter(),
       },
     },
