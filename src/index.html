@@ -76,6 +76,22 @@
           </p>
           <div class="chart-dump" id="ideDump"></div>
         </div>
+        <div class="chart-container full-width">
+          <h3 class="heatmap-title">Language &times; IDE</h3>
+          <div class="heatmap-subtitle">Number of respondents picking specific combinations of options. Summed for all selected survey years.</div>
+          <div class="year-legend">
+            <div id="languageIdeLegend" class="year-legend-chips" role="group" aria-label="Survey years included in the heatmap"></div>
+            <div id="languageIdeCount" class="year-legend-count" aria-live="polite"></div>
+          </div>
+          <div id="languageIdeClip" class="expandable-clip">
+            <div id="languageIde" class="heatmap-wrapper" aria-describedby="languageIdeDescription"></div>
+          </div>
+          <button id="languageIdeToggle" class="expandable-toggle" type="button" aria-controls="languageIdeClip" aria-expanded="false">Show more...</button>
+          <p id="languageIdeDescription" class="chart-description">
+            Heatmap with languages (rows) and IDEs (columns), both alphabetical. The brighter the cell, the more respondents use that combination.
+            Languages and IDEs picked by fewer than 0.1% of the respondents (in the selected years) are left out.
+          </p>
+        </div>
         <div class="chart-container">
           <div class="chart-canvas"><canvas id="aiTools" aria-describedby="aiToolsDescription"><p>Chart showing the (top) used AI tools</p></canvas></div>
           <p id="aiToolsDescription" class="chart-description">

@@ -113,6 +113,23 @@ function hatchPattern(fillColor, stripeColor) {
   return ctx.createPattern(canvas, "repeat");
 }
 
+function heatmapColor(t) {
+  const hue = 215 - t * 115;
+  const opacity = 0.2 + 0.8 * Math.pow(t, 0.8);
+  return `hsla(${hue.toFixed(0)}, 70%, 38%, ${opacity.toFixed(2)})`;
+}
+
+function wireUpHeatmapHover(table) {
+  const clear = () => table.querySelectorAll(".hover-col").forEach(cell => cell.classList.remove("hover-col"));
+  table.addEventListener("mouseover", (event) => {
+    const cell = event.target.closest("td, th");
+    clear();
+    if (!cell || cell.cellIndex === 0) return;
+    [...table.rows].forEach(row => row.cells[cell.cellIndex]?.classList.add("hover-col"));
+  });
+  table.addEventListener("mouseleave", clear);
+}
+
 function yearDatasetDefaults(year) {
   return {
     label: year.nr,
@@ -410,6 +427,134 @@ window.addEventListener("DOMContentLoaded", async () => {
   });
 
   ////////////////////////////////////////////////////////////////////////////////
+  // languageIde (combinations heatmap, summed over the selected years)
+  const languageIdeWrapper = getById("languageIde");
+
+  // Own year selection, like a Chart.js legend: starts from the header checkboxes, and
+  // header changes are applied to it (a header change matching the local state is a no-op).
+  const languageIdeYears = new Set([...document.querySelectorAll("input[name=years]:checked")].map(input => input.value));
+  const languageIdeLegend = getById("languageIdeLegend");
+  const languageIdeCount = getById("languageIdeCount");
+  const languageIdeChips = alldata.map(year => {
+    const chip = languageIdeLegend.appendChild(createElement("button"));
+    chip.type = "button";
+    chip.className = "year-chip";
+    chip.style.setProperty("--chip-bg", year.bgColor);
+    chip.style.setProperty("--chip-border", year.borderColor);
+    chip.appendChild(createElement("span")).className = "year-chip-swatch";
+    chip.append(year.nr);
+    chip.addEventListener("click", () => setLanguageIdeYear(year.nr, !languageIdeYears.has(year.nr)));
+    return { nr: year.nr, chip };
+  });
+
+  function setLanguageIdeYear(nr, included) {
+    if (languageIdeYears.has(nr) === included) return;
+    if (included) languageIdeYears.add(nr);
+    else languageIdeYears.delete(nr);
+    renderLanguageIdeHeatmap();
+  }
+
+  function renderLanguageIdeHeatmap() {
+    const responses = alldata.filter(year => languageIdeYears.has(year.nr)).flatMap(year => year.responses);
+    languageIdeChips.forEach(({ nr, chip }) => chip.setAttribute("aria-pressed", `${languageIdeYears.has(nr)}`));
+    languageIdeCount.innerText = `N = ${responses.length.toLocaleString("en")} respondents`;
+    languageIdeWrapper.replaceChildren();
+
+    if (responses.length === 0) {
+      languageIdeWrapper.appendChild(createElement("p", "Select at least one survey year to see this heatmap.")).className = "chart-description centered";
+      updateLanguageIdeToggle();
+      return;
+    }
+
+    const minTotal = Math.max(3, Math.ceil(responses.length * 0.001));
+    const keysAboveCutoff = (key) => {
+      const totals = new Map();
+      responses.forEach(r => r[key].forEach(value => totals.set(value, (totals.get(value) ?? 0) + 1)));
+      return [...totals]
+        .filter(([_value, total]) => total >= minTotal)
+        .map(([value]) => value)
+        .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+    };
+    const languages = keysAboveCutoff("Languages");
+    const ides = keysAboveCutoff("IDEs");
+
+    const counts = new Map(languages.map(language => [language, new Map()]));
+    responses.forEach(r => r.Languages.forEach(language => {
+      const row = counts.get(language);
+      if (!row) return;
+      r.IDEs.forEach(ide => row.set(ide, (row.get(ide) ?? 0) + 1));
+    }));
+    const maxCount = Math.max(1, ...[...counts.values()].flatMap(row => ides.map(ide => row.get(ide) ?? 0)));
+
+    const table = createElement("table");
+    table.className = "heatmap combo-heatmap";
+
+    const headRow = table.createTHead().insertRow();
+    const corner = headRow.appendChild(createElement("th"));
+    corner.appendChild(createElement("span", "Language (rows) and IDE (columns)")).className = "sr-only";
+    ides.forEach(ide => {
+      const th = headRow.appendChild(createElement("th"));
+      th.scope = "col";
+      th.appendChild(createElement("span", ide));
+    });
+
+    const body = table.createTBody();
+    languages.forEach(language => {
+      const row = body.insertRow();
+      const th = row.appendChild(createElement("th", language));
+      th.scope = "row";
+      ides.forEach(ide => {
+        const cell = row.insertCell();
+        const count = counts.get(language).get(ide) ?? 0;
+        if (count === 0) return;
+        cell.innerText = count;
+        cell.title = `${language} + ${ide}: ${count} respondent${count === 1 ? "" : "s"}`;
+        // Log scale, because the top combination (by far) would otherwise wash out everything else
+        cell.style.backgroundColor = heatmapColor(maxCount > 1 ? Math.log(count) / Math.log(maxCount) : 1);
+      });
+    });
+
+    wireUpHeatmapHover(table);
+    languageIdeWrapper.appendChild(table);
+    updateLanguageIdeToggle();
+  }
+
+  // Collapsed to a fixed height (with a fade-out), until "Show more..." animates it open
+  const languageIdeClip = getById("languageIdeClip");
+  const languageIdeToggle = getById("languageIdeToggle");
+  let languageIdeExpanded = false;
+
+  function updateLanguageIdeToggle() {
+    const fits = !languageIdeExpanded && languageIdeClip.scrollHeight <= languageIdeClip.clientHeight;
+    languageIdeClip.classList.toggle("fits", fits);
+    languageIdeToggle.style.display = fits ? "none" : "";
+  }
+
+  languageIdeClip.addEventListener("transitionend", (event) => {
+    if (event.propertyName === "max-height" && languageIdeExpanded) {
+      languageIdeClip.style.maxHeight = "none"; // So re-renders (year toggles) can grow freely
+    }
+  });
+
+  languageIdeToggle.addEventListener("click", () => {
+    languageIdeExpanded = !languageIdeExpanded;
+    languageIdeClip.style.maxHeight = `${languageIdeClip.scrollHeight}px`;
+    if (!languageIdeExpanded) {
+      languageIdeClip.offsetHeight; // Force reflow, so collapsing animates from the full height
+      languageIdeClip.style.maxHeight = "";
+      languageIdeClip.scrollIntoView({ block: "nearest" });
+    }
+    languageIdeClip.classList.toggle("expanded", languageIdeExpanded);
+    languageIdeToggle.innerText = languageIdeExpanded ? "Show less..." : "Show more...";
+    languageIdeToggle.setAttribute("aria-expanded", `${languageIdeExpanded}`);
+  });
+
+  renderLanguageIdeHeatmap();
+  document.querySelectorAll("input[name=years]").forEach(input =>
+    input.addEventListener("change", () => setLanguageIdeYear(input.value, input.checked))
+  );
+
+  ////////////////////////////////////////////////////////////////////////////////
   // aiTools (new since 2026)
   data = {
     datasets: alldata.filter(year => year.nr >= "2026").map(year => ({
@@ -673,18 +818,16 @@ window.addEventListener("DOMContentLoaded", async () => {
   });
 
   // Color is normalized to the range actually present in the data (so an empty 0-20%
-  // doesn't eat up the gradient). Hue goes from blue (low) to green with just a hint of
-  // yellow (high), and the opacity grows with the value as well.
+  // doesn't eat up the gradient).
   const participationPercentages = participationCells.map(c => c.percentage);
   const minPercentage = Math.min(...participationPercentages);
   const maxPercentage = Math.max(...participationPercentages);
   participationCells.forEach(({ cell, percentage }) => {
     const t = maxPercentage > minPercentage ? (percentage - minPercentage) / (maxPercentage - minPercentage) : 1;
-    const hue = 215 - t * 115;
-    const opacity = 0.2 + 0.8 * Math.pow(t, 0.8);
-    cell.style.backgroundColor = `hsla(${hue.toFixed(0)}, 70%, 38%, ${opacity.toFixed(2)})`;
+    cell.style.backgroundColor = heatmapColor(t);
   });
 
+  wireUpHeatmapHover(participationTable);
   participationWrapper.appendChild(participationTable);
 
   ////////////////////////////////////////////////////////////////////////////////
