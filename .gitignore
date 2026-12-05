@@ -2,3 +2,4 @@ node_modules/
 results-raw.csv
 answer-omit-list.json
 *.pbix
+.DS_Store
