@@ -10,14 +10,14 @@
     <link rel="stylesheet" href="styles.css?v1">
     <link rel="icon" href="favicon.png?v1">
     <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.6.2/chart.min.js" 
-      integrity="sha512-tMabqarPtykgDtdtSqCL3uLVM0gS1ZkUAVhRFu1vSEFgvB73niFQWJuvviDyBGBH22Lcau4rHB5p2K2T0Xvr6Q=="
+      src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.6.2/chart.umd.min.js"
+      integrity="sha512-yimJPlA2LwcTVkyKcDs3Xa5/6NNIeyMJeqmKWu6ExzL1I2Xf/BsISw9cVQWiu4jQR2dnbYV6g2O3/jZ1qIUaKQ=="
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     ></script>
     <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js"
-      integrity="sha512-R/QOHLpV1Ggq22vfDAWYOaMd5RopHrJNMxi8/lJu8Oihwi4Ho4BRFeiMiCefn9rasajKjnx9/fTQ/xkWnkDACg=="
+      src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"
+      integrity="sha512-JPcRR8yFa8mmCsfrw4TNte1ZvF1e3+1SdGMslZvmrzDYxS69J7J49vkFL8u6u8PlPJK+H3voElBtUCzaXj+6ig=="
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     ></script>
@@ -38,8 +38,8 @@
       <label><input type="checkbox" name="years" value="2022"> 2022</label>
       <label><input type="checkbox" name="years" value="2023"> 2023</label>
       <label><input type="checkbox" name="years" value="2024"> 2024</label>
-      <label><input type="checkbox" name="years" value="2025" checked> 2025</label>
-      <label><input type="checkbox" name="years" value="2026"> 2026</label>
+      <label><input type="checkbox" name="years" value="2025"> 2025</label>
+      <label><input type="checkbox" name="years" value="2026" checked> 2026</label>
     </header>
     <section id="content">
       <div id="intro">
@@ -61,7 +61,7 @@
 
       <section id="charts1" class="charts">
         <div class="chart-container">
-          <canvas id="language" aria-describedby="languageDescription"><p>Chart showing (top) used languages</p></canvas>
+          <div class="chart-canvas"><canvas id="language" aria-describedby="languageDescription"><p>Chart showing (top) used languages</p></canvas></div>
           <p id="languageDescription" class="chart-description">
             Bar chart showing that <strong>the top 2 remains Python 3 (>41%) followed by Rust (>17%)</strong>. JavaScript dropped several spots from 2023, after (in order) C++, C#, Go, and even Java. TypeScript is just behind JavaScript. A whopping 24.5% of "Other..." answers. Python 2 is shown in the graph at a tiny percentage, only because the earliest survey years gave it a much larger percentage.
             Toggle data table for <em>all</em> the data.
@@ -69,15 +69,38 @@
           <div class="chart-dump" id="languageDump"></div>
         </div>
         <div class="chart-container">
-          <canvas id="ide" aria-describedby="ideDescription"><p>Chart showing the (top) used IDEs</p></canvas>
+          <div class="chart-canvas"><canvas id="ide" aria-describedby="ideDescription"><p>Chart showing the (top) used IDEs</p></canvas></div>
           <p id="ideDescription" class="chart-description">
             Bar chart showing IDE's used. VSCode down another couple % to 42.4%. Neovim has stabilized in second place, and Vim equally stabilized. When enabling older years, especially 2018, a stark change is seen, amongst which the demise of "Atom". And, 18.4% of "Other..." IDE's were used.
             Toggle data table for <em>all</em> the data.
           </p>
           <div class="chart-dump" id="ideDump"></div>
         </div>
+        <div class="chart-container full-width">
+          <h3 class="heatmap-title">Language &times; IDE</h3>
+          <div class="heatmap-subtitle">Number of respondents picking specific combinations of options. Summed for all selected survey years.</div>
+          <div class="year-legend">
+            <div id="languageIdeLegend" class="year-legend-chips" role="group" aria-label="Survey years included in the heatmap"></div>
+            <div id="languageIdeCount" class="year-legend-count" aria-live="polite"></div>
+          </div>
+          <div id="languageIdeClip" class="expandable-clip">
+            <div id="languageIde" class="heatmap-wrapper" aria-describedby="languageIdeDescription"></div>
+          </div>
+          <button id="languageIdeToggle" class="expandable-toggle" type="button" aria-controls="languageIdeClip" aria-expanded="false">Show more...</button>
+          <p id="languageIdeDescription" class="chart-description">
+            Heatmap with languages (rows) and IDEs (columns), both alphabetical. The brighter the cell, the more respondents use that combination.
+            Languages and IDEs picked by fewer than 0.1% of the respondents (in the selected years) are left out.
+          </p>
+        </div>
         <div class="chart-container">
-          <canvas id="operatingSystem" aria-describedby="operatingSystemDescription"><p>Chart showing used (primary) operating systems</p></canvas>
+          <div class="chart-canvas"><canvas id="aiTools" aria-describedby="aiToolsDescription"><p>Chart showing the (top) used AI tools</p></canvas></div>
+          <p id="aiToolsDescription" class="chart-description">
+            Bar chart showing which AI tools (if any) respondents use for AoC. This question is new since 2026.
+          </p>
+          <div class="chart-dump" id="aiToolsDump"></div>
+        </div>
+        <div class="chart-container">
+          <div class="chart-canvas"><canvas id="operatingSystem" aria-describedby="operatingSystemDescription"><p>Chart showing used (primary) operating systems</p></canvas></div>
           <p id="operatingSystemDescription" class="chart-description">
             Bar chart showing an ongoing decline in Windows usage since 2022, but an almost equal uptake in WSL usage in those years. On the whole, Windows, Linux, and macOS have roughly equal shares. Oh, and the data table has plenty of cool "Other..." answers too!
             Toggle data table for <em>all</em> the data.
@@ -86,7 +109,7 @@
           <div class="chart-dump" id="operatingSystemDump"></div>
         </div>
         <div class="chart-container">
-          <canvas id="participationReason" aria-describedby="participationReasonDescription"><p>Chart showing the reason for participating</p></canvas>
+          <div class="chart-canvas"><canvas id="participationReason" aria-describedby="participationReasonDescription"><p>Chart showing the reason for participating</p></canvas></div>
           <p id="participationReasonDescription" class="chart-description">
             Bar chart showing "Reasons for participating": unchanged again in 2025, it's <strong>extremely curious and interesting that the top responses are <em>this</em> stable over the years!</strong> The value is not in the chart here, really: but in the data table.
             Toggle data table for <em>all</em> the data.
@@ -96,15 +119,7 @@
           <div class="chart-dump" id="participationReasonDump"></div>
         </div>
         <div class="chart-container">
-          <canvas id="leaderboardsGlobal" aria-describedby="leaderboardsGlobalDescription"><p>Chart showing participation in global leaderboard</p></canvas>
-          <p id="leaderboardsGlobalDescription" class="chart-description">
-            Bar chart that only shows data from 2024 and before, as the Global Leaderboard <a href="https://adventofcode.com/2025/about#faq_leaderboard">got removed in 2025</a>. It shows slight trends, with increasing "Not interested" stats over the years.
-            Toggle data table for <em>all</em> the data.
-          </p>
-          <div class="chart-dump" id="leaderboardsGlobalDump"></div>
-        </div>
-        <div class="chart-container">
-          <canvas id="leaderboardsPrivate" aria-describedby="leaderboardsPrivateDescription"><p>Chart showing number of private leaderboards one is involved in</p></canvas>
+          <div class="chart-canvas"><canvas id="leaderboardsPrivate" aria-describedby="leaderboardsPrivateDescription"><p>Chart showing number of private leaderboards one is involved in</p></canvas></div>
           <p id="leaderboardsPrivateDescription" class="chart-description">
             Private leaderboard usage stays relatively stable over the years, even in 2025 when the Global Leaderboard was removed. Most people are on 0 or 1 private leaderboards, around 15% are on 2 leaderboards, and things drop off from there.
             Toggle data table for <em>all</em> the data.
@@ -112,14 +127,16 @@
           <div class="chart-dump" id="leaderboardsPrivateDump"></div>
         </div>
         <div class="chart-container">
-          <canvas id="participationTiming" aria-describedby="participationTimingDescription"><p>Chart showing when respondents completed each of the AoC years</p></canvas>
+          <h3 class="heatmap-title">Previous Editions Participation</h3>
+          <div class="heatmap-subtitle">Percentage "Yes" for having done a previous event during that year.</div>
+          <div id="participationTiming" class="heatmap-wrapper" aria-describedby="participationTimingDescription"></div>
           <p id="participationTimingDescription" class="chart-description">
-            This stacked bar chart clearly shows that (logically) this survey is biased towards people who participate in 2025 in December itself. This year each question had a link to your stars for that year, so data might be a little more accurate. It's fun to see that more folks went back to do 2015 than 2016 and 2017: "you've gotta start at the beginning"?
+            Per survey year (columns), the percentage who solved days of each AoC year (rows).
           </p>
           <div class="chart-dump" id="participationTimingDump"></div>
         </div>
         <div class="chart-container">
-          <canvas id="responsesPerDay" aria-describedby="responsesPerDayDescription"><p>Line chart showing cumulative number of responses to the survey</p></canvas>
+          <div class="chart-canvas"><canvas id="responsesPerDay" aria-describedby="responsesPerDayDescription"><p>Line chart showing cumulative number of responses to the survey</p></canvas></div>
           <p id="responsesPerDayDescription" class="chart-description">
             Line chart with 2025 highlighted, showing the number of survey responses per day (cumulative). We had only 12 days of puzzling and the survey closed around the 12th of December as well, explaining the line from staying flat from there on out.
           </p>
@@ -127,72 +144,50 @@
         </div>
       </section>
       
-      <h2 class="section-heading" id="section-emotions">Emotions &amp; comparisons (2025 data!)</h2>
+      <h2 class="section-heading" id="section-emotions">Emotions experienced during AoC &amp; Comparing different slices</h2>
       <div class="emotion-filters-wrapper" id="emotion-selects">
         <!-- dynamic -->
       </div>
       <section id="charts2" class="charts">
         <div class="chart-container">
-          <canvas id="emotionsOverview_Emotions_EcstasyJoy" aria-describedby="emotionsOverview_Emotions_EcstasyJoy"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas>
+          <div class="chart-canvas"><canvas id="emotionsOverview_Emotions_EcstasyJoy" aria-describedby="emotionsOverview_Emotions_EcstasyJoy"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas></div>
           <p class="chart-description emotion"><span>not at all</span><span>extremely</span></p>
           <p class="chart-note">Note: some respondents may have skipped this question and are not included in the data or average.</p>
         </div>
         <div class="chart-container">
-          <canvas id="emotionsOverview_Emotions_AdmirationTrust" aria-describedby="emotionsOverview_Emotions_AdmirationTrust"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas>
+          <div class="chart-canvas"><canvas id="emotionsOverview_Emotions_AdmirationTrust" aria-describedby="emotionsOverview_Emotions_AdmirationTrust"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas></div>
           <p class="chart-description emotion"><span>not at all</span><span>extremely</span></p>
           <p class="chart-note">Note: some respondents may have skipped this question and are not included in the data or average.</p>
         </div>
         <div class="chart-container">
-          <canvas id="emotionsOverview_Emotions_TerrorFear" aria-describedby="emotionsOverview_Emotions_TerrorFear"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas>
+          <div class="chart-canvas"><canvas id="emotionsOverview_Emotions_TerrorFear" aria-describedby="emotionsOverview_Emotions_TerrorFear"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas></div>
           <p class="chart-description emotion"><span>not at all</span><span>extremely</span></p>
           <p class="chart-note">Note: some respondents may have skipped this question and are not included in the data or average.</p>
         </div>
         <div class="chart-container">
-          <canvas id="emotionsOverview_Emotions_AmazementSurprise" aria-describedby="emotionsOverview_Emotions_AmazementSurprise"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas>
+          <div class="chart-canvas"><canvas id="emotionsOverview_Emotions_AmazementSurprise" aria-describedby="emotionsOverview_Emotions_AmazementSurprise"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas></div>
           <p class="chart-description emotion"><span>not at all</span><span>extremely</span></p>
           <p class="chart-note">Note: some respondents may have skipped this question and are not included in the data or average.</p>
         </div>
         <div class="chart-container">
-          <canvas id="emotionsOverview_Emotions_GriefSadnessc" aria-describedby="emotionsOverview_Emotions_GriefSadnessc"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas>
+          <div class="chart-canvas"><canvas id="emotionsOverview_Emotions_GriefSadnessc" aria-describedby="emotionsOverview_Emotions_GriefSadnessc"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas></div>
           <p class="chart-description emotion"><span>not at all</span><span>extremely</span></p>
           <p class="chart-note">Note: some respondents may have skipped this question and are not included in the data or average.</p>
         </div>
         <div class="chart-container">
-          <canvas id="emotionsOverview_Emotions_LoathingDisgust" aria-describedby="emotionsOverview_Emotions_LoathingDisgust"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas>
+          <div class="chart-canvas"><canvas id="emotionsOverview_Emotions_LoathingDisgust" aria-describedby="emotionsOverview_Emotions_LoathingDisgust"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas></div>
           <p class="chart-description emotion"><span>not at all</span><span>extremely</span></p>
           <p class="chart-note">Note: some respondents may have skipped this question and are not included in the data or average.</p>
         </div>
         <div class="chart-container">
-          <canvas id="emotionsOverview_Emotions_RageAnger" aria-describedby="emotionsOverview_Emotions_RageAnger"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas>
+          <div class="chart-canvas"><canvas id="emotionsOverview_Emotions_RageAnger" aria-describedby="emotionsOverview_Emotions_RageAnger"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas></div>
           <p class="chart-description emotion"><span>not at all</span><span>extremely</span></p>
           <p class="chart-note">Note: some respondents may have skipped this question and are not included in the data or average.</p>
         </div>
         <div class="chart-container">
-          <canvas id="emotionsOverview_Emotions_VigilanceAnticipation" aria-describedby="emotionsOverview_Emotions_VigilanceAnticipation"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas>
+          <div class="chart-canvas"><canvas id="emotionsOverview_Emotions_VigilanceAnticipation" aria-describedby="emotionsOverview_Emotions_VigilanceAnticipation"><p>Bar chart displaying how intensely folks felt this emotion while doing AoC.</p></canvas></div>
           <p class="chart-description emotion"><span>not at all</span><span>extremely</span></p>
           <p class="chart-note">Note: some respondents may have skipped this question and are not included in the data or average.</p>
-        </div>
-      </section>
-
-      <h2 class="section-heading">AI &amp; LLM Questions</h2>
-      <section id="charts3" class="charts">
-        <!-- 2023/2024 AI QUESTIONS -->
-        <div class="chart-container">
-          <canvas id="yearSpecificQuestion2023" aria-describedby="yearSpecificQuestion2023Description"><p>Bar chart and table with opinions around AI and LLM's</p></canvas>
-          <p id="yearSpecificQuestion2023Description" class="chart-description">
-            Bar chart showing feelings survey respondents felt aligned with. About 62% of y'all indicate not using AI at all. The tongue-in-cheek option "<em>Ugh, not again with the AI</em>" attracted a whopping 41% of y'all. Almost 10% of you "<em>Will submit to our new AI Overlords</em>". On the more serious end the subject is polarizing, but still weighing a tad towards "it's bad for AoC". <strong>Toggle the data table to be amazed</strong> at the hundreds of custom responses folks gave!
-          </p>
-          <p class="chart-note">Note: red indicates negative sentiments, yellow neutral sentiment, and green positive sentiment. The blues are "Other..." style answers.</p>
-          <div class="chart-dump" id="yearSpecificQuestion2023Dump"></div>
-        </div>
-        <div class="chart-container">
-          <canvas id="yearSpecificQuestion2024" aria-describedby="yearSpecificQuestion2024Description"><p>Bar chart and table with opinions around AI and LLM's</p></canvas>
-          <p id="yearSpecificQuestion2024Description" class="chart-description">
-            Bar chart showing sentiments towards AI, quite similar to results from 2023. (Because of personal circumstances and time constraints, the 2024-specific question ended up being the same as 2023.)<br><br>
-            ⚠️ Just like the Advent of Code organizers, I was unprepared for how (much) AI would be involved this year, or how vocal some folks would get in their discourse and the "Other..." answers. Moderating the "Other..." answers a bit to keep things civil will require quite a bit of time, so the initial 2024-results will release without detailed "Other..." options. Hope y'all understand!
-          </p>
-          <p class="chart-note">Note: red indicates negative sentiments, yellow neutral sentiment, and green positive sentiment. The blues are "Other..." style answers.</p>
-          <div class="chart-dump" id="yearSpecificQuestion2024Dump"></div>
         </div>
       </section>
     </section>

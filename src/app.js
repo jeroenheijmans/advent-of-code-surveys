@@ -1,5 +1,5 @@
 const baseUrl = "";
-const currentYear = "2025";
+const currentYear = "2026";
 const years = [
   { nr: "2018", bgColor: "rgba(214, 58, 82, 0.2)", borderColor: "rgb(214, 58, 82, 0.75)", borderColorDimmed: "rgb(214, 58, 82, 0.25)", pointStyle: 'line' },
   { nr: "2019", bgColor: "rgba(224, 122, 42, 0.2)", borderColor: "rgb(224, 122, 42, 0.75)", borderColorDimmed: "rgb(224, 122, 42, 0.25)", pointStyle: 'crossRot' },
@@ -16,7 +16,7 @@ Chart.register(ChartDataLabels);
 
 Chart.defaults.color = "#E0DEDE";
 Chart.defaults.scale.grid.color = "rgba(255, 255, 255, 0.1)";
-Chart.defaults.aspectRatio = Math.min(screen.width, window.innerWidth) < 960 ? 1.00 : 1.75; // TODO: Evaluate this on screen resize
+Chart.defaults.maintainAspectRatio = false; // Sizes come from the .chart-canvas wrapper's CSS, which follows viewport resizes
 Chart.defaults.plugins.tooltip.callbacks.label = (context) => {
   let label = context.dataset.label || "";
   if (label) label += ": ";
@@ -24,6 +24,7 @@ Chart.defaults.plugins.tooltip.callbacks.label = (context) => {
   if (context.dataset.data[context.dataIndex].isPercentage) label += "%";
   return label;
 };
+Chart.defaults.plugins.tooltip.callbacks.afterLabel = (context) => context.dataset.data[context.dataIndex].note ?? "";
 
 // Helpers
 const getById = (id) => document.getElementById(id);
@@ -34,23 +35,31 @@ function sluggify() {
   return [...arguments].map(a => `${a}`.toLowerCase().replace(/\s+/g, '-')).join('-');
 }
 
+function visibleYearDatasetCount(chart) {
+  return chart.data.datasets.filter((ds, i) => !ds.isStackedPart && chart.isDatasetVisible(i)).length;
+}
+
 function datalabelsYFormatter(options = { withLabel: false, alwaysShow: false }) {
   return {
     datalabels: {
-      anchor: (context) => context.chart.getVisibleDatasetCount() <= 1 ? "end" : "center",
-      align: (context) => context.chart.getVisibleDatasetCount() <= 1 ? "end" : "center",
-      display: (context) => options.alwaysShow || context.chart.getVisibleDatasetCount() <= 3,
+      anchor: (context) => visibleYearDatasetCount(context.chart) <= 1 ? "end" : "center",
+      align: (context) => visibleYearDatasetCount(context.chart) <= 1 ? "end" : "center",
+      display: (context) => options.alwaysShow || visibleYearDatasetCount(context.chart) <= 3,
       color: "rgba(255, 255, 255, 0.8)",
       textAlign: "center",
       rotation: (context) => {
         if (options.alwaysShow) return 0;
-        const visibleDataSets = context.chart.getVisibleDatasetCount()
+        const visibleDataSets = visibleYearDatasetCount(context.chart)
         return visibleDataSets <= 1 ? 0 : visibleDataSets <= 3 ? -90 : 0
       },
-      formatter: (value, ctx) => value.y
-        ? (value.isPercentage ? value.y.toFixed(1) + "%" : value.y) 
-          + (options.withLabel ? `\n(${ctx.dataset.label})` : "")
-        : "",
+      formatter: (value, ctx) => {
+        if (value.hasStackedPart) return ""; // The top part of the stack shows the total
+        const y = value.total ?? value.y;
+        return y
+          ? (value.isPercentage ? y.toFixed(1) + "%" : y)
+            + (options.withLabel ? `\n(${ctx.dataset.label})` : "")
+          : "";
+      },
     }
   };
 }
@@ -69,6 +78,10 @@ function chartTitle(text, subtitle) {
   };
 }
 
+function tickLabelWithParenthesesOnNewLine(value) {
+  return this.getLabelForValue(value).split(/ (?=\([^()]*\)$)/);
+}
+
 function scaleWithText(text) {
   return {
     title: {
@@ -77,6 +90,44 @@ function scaleWithText(text) {
       text,
     }
   };
+}
+
+// Diagonal stripes in `stripeColor` on top of `fillColor`, as a (canvas) pattern fill
+function hatchPattern(fillColor, stripeColor) {
+  const size = 8;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = fillColor;
+  ctx.fillRect(0, 0, size, size);
+  ctx.strokeStyle = stripeColor;
+  ctx.globalAlpha = 0.2; // Halves the stripe color's own alpha, to keep the stripes subtle
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  // Three segments so the diagonal tiles seamlessly:
+  ctx.moveTo(-2, size + 2); ctx.lineTo(size + 2, -2);
+  ctx.moveTo(-2, 2); ctx.lineTo(2, -2);
+  ctx.moveTo(size - 2, size + 2); ctx.lineTo(size + 2, size - 2);
+  ctx.stroke();
+  return ctx.createPattern(canvas, "repeat");
+}
+
+function heatmapColor(t) {
+  const hue = 215 - t * 115;
+  const opacity = 0.2 + 0.8 * Math.pow(t, 0.8);
+  return `hsla(${hue.toFixed(0)}, 70%, 38%, ${opacity.toFixed(2)})`;
+}
+
+function wireUpHeatmapHover(table) {
+  const clear = () => table.querySelectorAll(".hover-col").forEach(cell => cell.classList.remove("hover-col"));
+  table.addEventListener("mouseover", (event) => {
+    const cell = event.target.closest("td, th");
+    clear();
+    if (!cell || cell.cellIndex === 0) return;
+    [...table.rows].forEach(row => row.cells[cell.cellIndex]?.classList.add("hover-col"));
+  });
+  table.addEventListener("mouseleave", clear);
 }
 
 function yearDatasetDefaults(year) {
@@ -136,27 +187,6 @@ function ySorterWithFixedEndItems(endItems = []) {
   };
 }
 
-function llmQuestionSorter() {
-  const order = [
-    "AI is horrible for AoC",
-    "AI is bad for AoC",
-    "Not again with AI",
-    "Uses zero AI",
-    "Uses some AI",
-    "AI is good for AoC",
-    "Uses lots of AI",
-    "AI is great for AoC",
-    "Submitted to our new AI overlords",
-    "Don't know what AI/LLM means",
-    "Other...",
-  ];
-
-  return (a, b) => {
-    if (a.x === b.x) return 0;
-    return order.indexOf(a.x) - order.indexOf(b.x);
-  };
-}
-
 function ySorter() {
   return ySorterWithFixedEndItems([]);
 }
@@ -169,32 +199,49 @@ function xSorterNumeric() {
   return (a, b) => parseInt(a.x) - parseInt(b.x);
 }
 
-// Apologies for this name, and apologies for such a "mutable" (mutant?) method
-// TODO: Wrangle some JavaScript to make this nicer, more functional...
-function mutateDataSetsToGroupRestItemsUnderYValue(data, yThreshold) {
-  const shownDataPoints = data.datasets.map(ds => ds.data.filter(i => i.y > yThreshold).map(i => i.x)).flat();
-  data.datasets.forEach(ds => ds.data = ds.data.reduce((result, current) => {
-    if (!shownDataPoints.includes(current.x)) {
-      let item = result.find(i => i.x === "Other...");
-      if (!item) {
-        item = { x: "Other...", y: 0, isPercentage: current.isPercentage };
-        result.push(item);
-      }
-      item.y += current.y;
-    } else {
-      result.push(current);
-    }
-    return result;
-  }, []));
-}
+const topBarsPlugin = {
+  id: "topBars",
+  defaults: { yThreshold: 0, maxBars: 13, minBars: 0 },
+  beforeUpdate(chart, _args, { yThreshold, maxBars, minBars }) {
+    const value = point => point?.total ?? point?.y ?? 0;
+    const yearDatasets = chart.data.datasets.filter(ds => ds.sourceData);
+    const visible = yearDatasets.filter(ds => chart.isDatasetVisible(chart.data.datasets.indexOf(ds)));
+    const considered = visible.length ? visible : yearDatasets;
 
-// We sort datasets LTR from lowest year to most recent year. This causes
-// bars to appear in the order they are given in the lowest year, but it
-// might be hidden by default so we prefer forcing a sort by explicitly
-// setting labels from the most recent year.
-function mutateDataAddLabelsToForceOrderForMostRecentYear(data) {
-  data.labels = data.datasets.at(-1).data.map(point => point.x)
-}
+    const scores = new Map();
+    considered.forEach(ds => ds.sourceData.forEach(point =>
+      scores.set(point.x, Math.max(scores.get(point.x) ?? 0, value(point)))
+    ));
+
+    const shown = [...scores]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .filter(([_x, score], index) => score > yThreshold || index < minBars)
+      .slice(0, maxBars)
+      .map(([x]) => x);
+
+    const newest = considered.at(-1).sourceData;
+    const newestValue = x => value(newest.find(point => point.x === x));
+    const labels = shown.toSorted((a, b) => newestValue(b) - newestValue(a) || scores.get(b) - scores.get(a) || a.localeCompare(b));
+
+    yearDatasets.forEach(ds => {
+      ds.data = ds.sourceData.filter(point => shown.includes(point.x));
+      const rest = ds.sourceData.filter(point => !shown.includes(point.x));
+      if (rest.length > 0) {
+        const restCount = ds.responseAnswers.filter(answers => answers.some(answer => !shown.includes(answer))).length;
+        ds.data.push({
+          x: "Other...",
+          y: restCount / ds.responseAnswers.length * 100,
+          absolute: restCount,
+          isPercentage: true,
+          note: "Respondents with any answer not shown as its own bar",
+        });
+      }
+    });
+
+    const hasOther = considered.some(ds => ds.data.some(point => point.x === "Other..."));
+    chart.data.labels = hasOther ? [...labels, "Other..."] : labels;
+  },
+};
 
 // It's nice to have nearly no dependencies, but wow building some html
 // without a framework or templating library is cumbersome. Anyways, it
@@ -298,7 +345,6 @@ window.addEventListener("DOMContentLoaded", async () => {
     getById("error").style.display = "block";
     getById("charts1").style.display = "none";
     getById("charts2").style.display = "none";
-    getById("charts3").style.display = "none";
     return;
   }
 
@@ -319,6 +365,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   data = {
     datasets: alldata.map(year => ({
       ...yearDatasetDefaults(year),
+      responseAnswers: year.responses.map(r => r.Languages), // For topBarsPlugin's "Other..."
       responseCount: year.responses.length,
       data: year
         .responses
@@ -328,16 +375,16 @@ window.addEventListener("DOMContentLoaded", async () => {
   };
   
   wireUpDataTableFor(data, "Language", "language");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 2);
-  data.datasets.forEach(ds => ds.data.sort(ySorterWithFixedEndItems(["Other..."])));
-  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
+  data.datasets.forEach(ds => ds.sourceData = ds.data);
 
   charts["language"] = new Chart(getById("language").getContext("2d"), {
     type: "bar",
     data,
+    plugins: [topBarsPlugin],
     options: {
       plugins: {
-        ...chartTitle("Language", "Multi-select: what languages do you use?"),
+        topBars: { yThreshold: 2 },
+        ...chartTitle("Primary Language(s)", "multi-select"),
         ...datalabelsYFormatter(),
       },
       scales: {
@@ -351,6 +398,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   data = {
     datasets: alldata.map(year => ({
       ...yearDatasetDefaults(year),
+      responseAnswers: year.responses.map(r => r.IDEs), // For topBarsPlugin's "Other..."
       responseCount: year.responses.length,
       data: year
         .responses
@@ -360,16 +408,16 @@ window.addEventListener("DOMContentLoaded", async () => {
   };
   
   wireUpDataTableFor(data, "IDE", "ide");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 2);
-  data.datasets.forEach(ds => ds.data.sort(ySorterWithFixedEndItems(["Other..."])));
-  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
+  data.datasets.forEach(ds => ds.sourceData = ds.data);
 
   charts["ide"] = new Chart(getById("ide").getContext("2d"), {
     type: "bar",
     data,
+    plugins: [topBarsPlugin],
     options: {
       plugins: {
-        ...chartTitle("IDE", "Multi-select: which IDEs do you use?"),
+        topBars: { yThreshold: 2 },
+        ...chartTitle("Primary IDE(s)", "multi-select"),
         ...datalabelsYFormatter(),
       },
       scales: {
@@ -379,10 +427,174 @@ window.addEventListener("DOMContentLoaded", async () => {
   });
 
   ////////////////////////////////////////////////////////////////////////////////
+  // languageIde (combinations heatmap, summed over the selected years)
+  const languageIdeWrapper = getById("languageIde");
+
+  // Own year selection, like a Chart.js legend: starts from the header checkboxes, and
+  // header changes are applied to it (a header change matching the local state is a no-op).
+  const languageIdeYears = new Set([...document.querySelectorAll("input[name=years]:checked")].map(input => input.value));
+  const languageIdeLegend = getById("languageIdeLegend");
+  const languageIdeCount = getById("languageIdeCount");
+  const languageIdeChips = alldata.map(year => {
+    const chip = languageIdeLegend.appendChild(createElement("button"));
+    chip.type = "button";
+    chip.className = "year-chip";
+    chip.style.setProperty("--chip-bg", year.bgColor);
+    chip.style.setProperty("--chip-border", year.borderColor);
+    chip.appendChild(createElement("span")).className = "year-chip-swatch";
+    chip.append(year.nr);
+    chip.addEventListener("click", () => setLanguageIdeYear(year.nr, !languageIdeYears.has(year.nr)));
+    return { nr: year.nr, chip };
+  });
+
+  function setLanguageIdeYear(nr, included) {
+    if (languageIdeYears.has(nr) === included) return;
+    if (included) languageIdeYears.add(nr);
+    else languageIdeYears.delete(nr);
+    renderLanguageIdeHeatmap();
+  }
+
+  function renderLanguageIdeHeatmap() {
+    const responses = alldata.filter(year => languageIdeYears.has(year.nr)).flatMap(year => year.responses);
+    languageIdeChips.forEach(({ nr, chip }) => chip.setAttribute("aria-pressed", `${languageIdeYears.has(nr)}`));
+    languageIdeCount.innerText = `N = ${responses.length.toLocaleString("en")} respondents`;
+    languageIdeWrapper.replaceChildren();
+
+    if (responses.length === 0) {
+      languageIdeWrapper.appendChild(createElement("p", "Select at least one survey year to see this heatmap.")).className = "chart-description centered";
+      updateLanguageIdeToggle();
+      return;
+    }
+
+    const minTotal = Math.max(3, Math.ceil(responses.length * 0.001));
+    const keysAboveCutoff = (key) => {
+      const totals = new Map();
+      responses.forEach(r => r[key].forEach(value => totals.set(value, (totals.get(value) ?? 0) + 1)));
+      return [...totals]
+        .filter(([_value, total]) => total >= minTotal)
+        .map(([value]) => value)
+        .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+    };
+    const languages = keysAboveCutoff("Languages");
+    const ides = keysAboveCutoff("IDEs");
+
+    const counts = new Map(languages.map(language => [language, new Map()]));
+    responses.forEach(r => r.Languages.forEach(language => {
+      const row = counts.get(language);
+      if (!row) return;
+      r.IDEs.forEach(ide => row.set(ide, (row.get(ide) ?? 0) + 1));
+    }));
+    const maxCount = Math.max(1, ...[...counts.values()].flatMap(row => ides.map(ide => row.get(ide) ?? 0)));
+
+    const table = createElement("table");
+    table.className = "heatmap combo-heatmap";
+
+    const headRow = table.createTHead().insertRow();
+    const corner = headRow.appendChild(createElement("th"));
+    corner.appendChild(createElement("span", "Language (rows) and IDE (columns)")).className = "sr-only";
+    ides.forEach(ide => {
+      const th = headRow.appendChild(createElement("th"));
+      th.scope = "col";
+      th.appendChild(createElement("span", ide));
+    });
+
+    const body = table.createTBody();
+    languages.forEach(language => {
+      const row = body.insertRow();
+      const th = row.appendChild(createElement("th", language));
+      th.scope = "row";
+      ides.forEach(ide => {
+        const cell = row.insertCell();
+        const count = counts.get(language).get(ide) ?? 0;
+        if (count === 0) return;
+        cell.innerText = count;
+        cell.title = `${language} + ${ide}: ${count} respondent${count === 1 ? "" : "s"}`;
+        // Log scale, because the top combination (by far) would otherwise wash out everything else
+        cell.style.backgroundColor = heatmapColor(maxCount > 1 ? Math.log(count) / Math.log(maxCount) : 1);
+      });
+    });
+
+    wireUpHeatmapHover(table);
+    languageIdeWrapper.appendChild(table);
+    updateLanguageIdeToggle();
+  }
+
+  // Collapsed to a fixed height (with a fade-out), until "Show more..." animates it open
+  const languageIdeClip = getById("languageIdeClip");
+  const languageIdeToggle = getById("languageIdeToggle");
+  let languageIdeExpanded = false;
+
+  function updateLanguageIdeToggle() {
+    const fits = !languageIdeExpanded && languageIdeClip.scrollHeight <= languageIdeClip.clientHeight;
+    languageIdeClip.classList.toggle("fits", fits);
+    languageIdeToggle.style.display = fits ? "none" : "";
+  }
+
+  languageIdeClip.addEventListener("transitionend", (event) => {
+    if (event.propertyName === "max-height" && languageIdeExpanded) {
+      languageIdeClip.style.maxHeight = "none"; // So re-renders (year toggles) can grow freely
+    }
+  });
+
+  languageIdeToggle.addEventListener("click", () => {
+    languageIdeExpanded = !languageIdeExpanded;
+    languageIdeClip.style.maxHeight = `${languageIdeClip.scrollHeight}px`;
+    if (!languageIdeExpanded) {
+      languageIdeClip.offsetHeight; // Force reflow, so collapsing animates from the full height
+      languageIdeClip.style.maxHeight = "";
+      languageIdeClip.scrollIntoView({ block: "nearest" });
+    }
+    languageIdeClip.classList.toggle("expanded", languageIdeExpanded);
+    languageIdeToggle.innerText = languageIdeExpanded ? "Show less..." : "Show more...";
+    languageIdeToggle.setAttribute("aria-expanded", `${languageIdeExpanded}`);
+  });
+
+  renderLanguageIdeHeatmap();
+  document.querySelectorAll("input[name=years]").forEach(input =>
+    input.addEventListener("change", () => setLanguageIdeYear(input.value, input.checked))
+  );
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // aiTools (new since 2026)
+  data = {
+    datasets: alldata.filter(year => year.nr >= "2026").map(year => ({
+      ...yearDatasetDefaults(year),
+      hidden: false,
+      responseAnswers: year.responses.map(r => r.AI_Tools), // For topBarsPlugin's "Other..."
+      responseCount: year.responses.length,
+      data: year
+        .responses
+        .reduce(multiAnswerReducer("AI_Tools"), [])
+        .map(percentageMapperFor(year))
+    }))
+  };
+
+  wireUpDataTableFor(data, "AI Tools", "aiTools");
+  data.datasets.forEach(ds => ds.sourceData = ds.data);
+
+  charts["aiTools"] = new Chart(getById("aiTools").getContext("2d"), {
+    type: "bar",
+    data,
+    plugins: [topBarsPlugin],
+    options: {
+      plugins: {
+        topBars: { yThreshold: 3, minBars: 6 },
+        ...chartTitle("Primary AI Tool(s)", "multi-select; question available since 2026 only"),
+        ...datalabelsYFormatter(),
+      },
+      scales: {
+        x: { ticks: { autoSkip: false, callback: tickLabelWithParenthesesOnNewLine } },
+        y: { min: 0, max: 100 },
+      },
+    },
+  });
+
+  ////////////////////////////////////////////////////////////////////////////////
   // operatingSystem
   data = {
     datasets: alldata.map(year => ({
       ...yearDatasetDefaults(year),
+      responseAnswers: year.responses.map(r => [r.OS === "WSL" ? "Windows" : r.OS]), // For topBarsPlugin's "Other..."
       responseCount: year.responses.length,
       data: year
         .responses
@@ -392,19 +604,96 @@ window.addEventListener("DOMContentLoaded", async () => {
   };
 
   wireUpDataTableFor(data, "Operating System", "operatingSystem");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 0.5);
-  data.datasets.forEach(ds => ds.data.sort(ySorterWithFixedEndItems(["Other..."])));
-  
+
+  // "WSL" gets merged into the "Windows" bar (as the top part of a stack) for every
+  // year. First we fold WSL into Windows, so sorting and the "Other..." threshold
+  // work on the combined total. We remember the WSL part so we can split it again.
+  data.datasets.forEach(ds => {
+    const wslIndex = ds.data.findIndex(i => i.x === "WSL");
+    if (wslIndex === -1) return;
+    const [wsl] = ds.data.splice(wslIndex, 1);
+    let windows = ds.data.find(i => i.x === "Windows");
+    if (!windows) {
+      windows = { x: "Windows", y: 0, absolute: 0, isPercentage: wsl.isPercentage };
+      ds.data.push(windows);
+    }
+    windows.y += wsl.y;
+    windows.absolute += wsl.absolute;
+    windows.wslPart = { y: wsl.y, absolute: wsl.absolute };
+  });
+
+  // Now split into stacks: each year is one stack, with the Windows bar having an
+  // extra (hatched) top part for WSL. Everything else is a stack of 1. The topBars
+  // plugin picks bars from the base datasets' sourceData (by `total` for Windows).
+  data.datasets = data.datasets.flatMap(ds => {
+    const windows = ds.data.find(i => i.wslPart);
+    const base = {
+      ...ds,
+      stack: ds.label,
+      sourceData: ds.data.map(point => point.wslPart
+        ? { ...point, y: point.y - point.wslPart.y, absolute: point.absolute - point.wslPart.absolute, total: point.y, hasStackedPart: true }
+        : point),
+    };
+    if (!windows) return [base];
+    const wslPart = {
+      ...ds,
+      isStackedPart: true,
+      stack: ds.label,
+      backgroundColor: hatchPattern(ds.backgroundColor, ds.borderColor),
+      datalabels: { anchor: "end", align: "end" },
+      data: [{ x: "Windows", y: windows.wslPart.y, absolute: windows.wslPart.absolute, isPercentage: windows.isPercentage, total: windows.y }],
+    };
+    return [base, wslPart];
+  });
+
   charts["operatingSystem"] = new Chart(getById("operatingSystem").getContext("2d"), {
     type: "bar",
     data,
+    plugins: [topBarsPlugin],
     options: {
       plugins: {
-        ...chartTitle("Operating System", "Single select: primary Operating System."),
+        topBars: { yThreshold: 0.5 },
+        ...chartTitle("Primary OS", "single select"),
         ...datalabelsYFormatter(),
+        legend: {
+          // Only years in the legend (not the WSL parts), toggling a year toggles both parts
+          labels: { filter: (item, chartData) => !chartData.datasets[item.datasetIndex].isStackedPart },
+          onClick: (_event, item, legend) => {
+            const chart = legend.chart;
+            const visible = !chart.isDatasetVisible(item.datasetIndex);
+            chart.data.datasets.forEach((ds, i) => {
+              if (ds.label === item.text) chart.setDatasetVisibility(i, visible);
+            });
+            chart.update();
+          },
+        },
+        tooltip: {
+          callbacks: {
+            label: (context) => {
+              const point = context.dataset.data[context.dataIndex];
+              const suffix = point.isPercentage ? "%" : "";
+              const what = context.dataset.isStackedPart ? " (WSL part)" : point.hasStackedPart ? " (excluding WSL)" : "";
+              return `${context.dataset.label}${what}: ${context.formattedValue}${suffix}`;
+            },
+            afterLabel: (context) => {
+              const point = context.dataset.data[context.dataIndex];
+              return point.total !== undefined ? `Windows total, including WSL: ${point.total.toFixed(1)}${point.isPercentage ? "%" : ""}` : "";
+            },
+          },
+        },
       },
       scales: {
-        y: scaleWithText("Number of responses"),
+        x: {
+          stacked: true,
+          ticks: {
+            // The "Windows" bar includes WSL as the hatched top part of the stack
+            callback: function(value) {
+              const label = this.getLabelForValue(value);
+              return label === "Windows" ? ["Windows (+WSL)", "Windows (plain)"] : label;
+            },
+          },
+        },
+        y: { ...scaleWithText("Number of responses"), stacked: true },
       },
     },
   });
@@ -414,6 +703,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   data = {
     datasets: alldata.map(year => ({
       ...yearDatasetDefaults(year),
+      responseAnswers: year.responses.map(r => r.Reason_for_participating), // For topBarsPlugin's "Other..."
       responseCount: year.responses.length,
       data: year
         .responses
@@ -423,46 +713,16 @@ window.addEventListener("DOMContentLoaded", async () => {
   };
   
   wireUpDataTableFor(data, "Reason for participating", "participationReason");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 2);
-  data.datasets.forEach(ds => ds.data.sort(ySorterWithFixedEndItems(["Other..."])));
-  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
+  data.datasets.forEach(ds => ds.sourceData = ds.data);
 
   charts["participationReason"] = new Chart(getById("participationReason").getContext("2d"), {
     type: "bar",
     data,
+    plugins: [topBarsPlugin],
     options: {
       plugins: {
-        ...chartTitle("Reason for participating", "Multi-select: why do you participate?"),
-        ...datalabelsYFormatter(),
-      },
-    },
-  });
-
-  ////////////////////////////////////////////////////////////////////////////////
-  // leaderboardsGlobal
-  data = {
-    datasets: alldata.filter(year => year.nr < "2025").map(year => ({
-      ...yearDatasetDefaults(year),
-      responseCount: year.responses.length,
-      data: year
-        .responses
-        .reduce(singleAnswerReducer("Global_Leaderboard_Participation"), [])
-        .map(percentageMapperFor(year))
-    }))
-  };
-  
-  wireUpDataTableFor(data, "Global Leaderboard Participation", "leaderboardsGlobal", year => year.nr < "2025");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 0.5);
-  data.datasets.forEach(ds => ds.data.sort(ySorterWithFixedEndItems(["Other..."])));
-  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
-
-  charts["leaderboardsGlobal"] = new Chart(getById("leaderboardsGlobal").getContext("2d"), {
-    type: "bar",
-    data,
-    options: {
-      scales: { y: { suggestedMax: 50 } },
-      plugins: {
-        ...chartTitle("[2024 and before] Global Leaderboard Participation", "Why you are (not) participating on the global leaderboard."),
+        topBars: { yThreshold: 2 },
+        ...chartTitle("I participate in Advent of Code...", "multi-select"),
         ...datalabelsYFormatter(),
       },
     },
@@ -490,7 +750,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     data,
     options: {
       plugins: {
-        ...chartTitle("Private Leaderboards", "Number of private leaderboards you're active on"),
+        ...chartTitle("Private Leaderboards", "Single-select; how many *private* leaderboards are you active in?"),
         ...datalabelsYFormatter(),
       },
     },
@@ -510,55 +770,65 @@ window.addEventListener("DOMContentLoaded", async () => {
     { key: "Participates_in_2023", label: "2023" },
     { key: "Participates_in_2024", label: "2024" },
     { key: "Participates_in_2025", label: "2025" },
+    { key: "Participates_in_2026", label: "2026" },
   ];
 
-  const participationOptions = [
-    { bgColor: "rgba(255, 200,   0, 0.6)", borderColor: "rgba(155, 128,   0, 0.9)", key: "No", },
-    { bgColor: "rgba(255,   0,   0, 0.6)", borderColor: "rgba(155,   0,   0, 0.9)", key: "Later", },
-    { bgColor: "rgba(  0, 128,   0, 0.6)", borderColor: "rgba(  0, 128,   0, 0.9)", key: "Dec", },
-    { bgColor: "rgba(  0, 128, 255, 0.6)", borderColor: "rgba(  0,  64, 155, 0.9)", key: "Involved otherwise", },
-  ];
+  // Rows are the AoC (puzzle event) years, columns are the survey years.
+  const participationWrapper = getById("participationTiming");
+  const participationTable = createElement("table");
+  participationTable.className = "heatmap";
 
-  data = {
-    datasets: participationOptions.map(answer => ({
-      label: answer.key,
-      backgroundColor: answer.bgColor,
-      borderColor: answer.borderColor,
-      borderWidth: 2,
-      data: alldata.find(y => y.nr === currentYear)
-        .responses
-        .reduce((result, current) => {
-          participationQuestions.forEach(question => {
-            if (current[question.key] === answer.key) {
-              let item = result.find(i => i.x === question.label);
-              if (!item) {
-                item = { x: question.label, y: 0 };
-                result.push(item);
-              }
-              item.y++;
-            }
-          })
-          return result;
-        }, [])
-    }))
-  };
-
-  data.datasets.forEach(ds => ds.data.sort(xSorter()));
-
-  charts["participationTiming"] = new Chart(getById("participationTiming").getContext("2d"), {
-    type: "bar",
-    data,
-    options: {
-      plugins: {
-        ...chartTitle("Previous years: did you participate? (2025 data!)", ` ⚠ Showing data from ${currentYear} only!`),
-        ...datalabelsYFormatter({ withLabel: true, alwaysShow: true }),
-      },
-      scales: {
-        x: { stacked: true, },
-        y: { stacked: true, },
-      }
-    },
+  // The header row lives at the bottom (a tfoot).
+  const participationFoot = participationTable.createTFoot();
+  const headRow = participationFoot.insertRow();
+  const cornerCell = headRow.appendChild(createElement("th"));
+  cornerCell.appendChild(createElement("span", "Puzzle event year and survey year")).className = "sr-only";
+  alldata.forEach(year => {
+    const columnHeader = headRow.appendChild(createElement("th"));
+    columnHeader.append(year.nr, document.createElement("br"), "survey");
+    if (year.nr === currentYear) columnHeader.classList.add("current");
   });
+
+  const participationCells = [];
+  const participationBody = participationTable.createTBody();
+  [...participationQuestions].reverse().forEach(question => { // Latest year at the top
+    const row = participationBody.insertRow();
+    row.appendChild(createElement("th", `${question.label} event`));
+
+    alldata.forEach(year => {
+      const cell = row.insertCell();
+      if (parseInt(question.label) > parseInt(year.nr)) {
+        cell.classList.add("empty");
+        return;
+      }
+      // Pre-2026 data may still have the old answers (Dec, Later, Involved otherwise);
+      // those all mean "Yes" now, so anything non-empty that isn't "No" counts.
+      const yes = year.responses.filter(r => r[question.key] && r[question.key] !== "No").length;
+      const no = year.responses.filter(r => r[question.key] === "No").length;
+      const answered = yes + no;
+      if (answered === 0) {
+        cell.classList.add("empty");
+        return;
+      }
+      const percentage = yes / answered * 100;
+      cell.innerText = `${percentage.toFixed(0)}%`;
+      participationCells.push({ cell, percentage });
+      cell.title = `Survey ${year.nr}, AoC ${question.label}: ${yes} of ${answered} respondents (${percentage.toFixed(1)}%)`;
+    });
+  });
+
+  // Color is normalized to the range actually present in the data (so an empty 0-20%
+  // doesn't eat up the gradient).
+  const participationPercentages = participationCells.map(c => c.percentage);
+  const minPercentage = Math.min(...participationPercentages);
+  const maxPercentage = Math.max(...participationPercentages);
+  participationCells.forEach(({ cell, percentage }) => {
+    const t = maxPercentage > minPercentage ? (percentage - minPercentage) / (maxPercentage - minPercentage) : 1;
+    cell.style.backgroundColor = heatmapColor(t);
+  });
+
+  wireUpHeatmapHover(participationTable);
+  participationWrapper.appendChild(participationTable);
 
   ////////////////////////////////////////////////////////////////////////////////
   // responsesPerDay
@@ -611,130 +881,34 @@ window.addEventListener("DOMContentLoaded", async () => {
 
 
   ////////////////////////////////////////////////////////////////////////////////
-  // 2024 Specific Question
-  const colorsForLLMQuestion = {
-    positive: "rgb(40, 188, 86, 0.75)",
-    neutral: "rgb(188, 188, 86, 0.75)",
-    negative: "rgb(188, 40, 86, 0.75)",
-    other: "rgb(60, 106, 208, 0.75)",
-  }
-  data = {
-    datasets: alldata.filter(year => year.nr === "2024").map(year => ({
-      ...yearDatasetDefaults(year),
-      hidden: false,
-      borderColor: "rgba(0, 0, 0, 0.8)",
-      backgroundColor: [
-        // Hard-coded, the 2024 data won't change anymore anyways
-        colorsForLLMQuestion.negative, // ai is horrible
-        colorsForLLMQuestion.negative, // ai is bad
-        colorsForLLMQuestion.negative, // not again
-        colorsForLLMQuestion.neutral, // zero ai
-        colorsForLLMQuestion.positive, // use some
-        colorsForLLMQuestion.positive, // ai is good
-        colorsForLLMQuestion.positive, // use lots
-        colorsForLLMQuestion.positive, // ai is great
-        colorsForLLMQuestion.other, // what does it mean
-        colorsForLLMQuestion.other, // submitted
-        colorsForLLMQuestion.other, // other
-      ],
-      responseCount: year.responses.length,
-      data: year
-        .responses
-        .reduce(multiAnswerReducer("Year_specific_2024_AI_and_LLM_thoughts"), [])
-        .map(percentageMapperFor(year))
-    }))
-  };
-  
-  wireUpDataTableFor(data, "Thoughts about AI and LLM's", "yearSpecificQuestion2024");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 0.5);
-  data.datasets.forEach(ds => ds.data.sort(llmQuestionSorter()));
-  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
-
-  charts["yearSpecificQuestion2024"] = new Chart(getById("yearSpecificQuestion2024").getContext("2d"), {
-    type: "bar",
-    data,
-    options: {
-      plugins: {
-        ...chartTitle("[2024] Thoughts on AI and LLM's", "Multi-select: anno 2024 in context of AoC, what are your thoughts on AI and LLM's?"),
-        ...datalabelsYFormatter(),
-        legend: false,
-      },
-    },
-  });
-
-
-  ////////////////////////////////////////////////////////////////////////////////
-  // 2023 Specific Question
-  data = {
-    datasets: alldata.filter(year => year.nr === "2023").map(year => ({
-      ...yearDatasetDefaults(year),
-      hidden: false,
-      borderColor: "rgba(0, 0, 0, 0.8)",
-      backgroundColor: [
-        // Hard-coded, the 2024 data won't change anymore anyways
-        colorsForLLMQuestion.negative, // ai is horrible
-        colorsForLLMQuestion.negative, // ai is bad
-        colorsForLLMQuestion.negative, // not again
-        colorsForLLMQuestion.neutral, // zero ai
-        colorsForLLMQuestion.positive, // use some
-        colorsForLLMQuestion.positive, // ai is good
-        colorsForLLMQuestion.positive, // use lots
-        colorsForLLMQuestion.positive, // ai is great
-        colorsForLLMQuestion.other, // what does it mean
-        colorsForLLMQuestion.other, // submitted
-        colorsForLLMQuestion.other, // other
-      ],
-      responseCount: year.responses.length,
-      data: year
-        .responses
-        .reduce(multiAnswerReducer("Year_specific_2023_AI_and_LLM_thoughts"), [])
-        .map(percentageMapperFor(year))
-    }))
-  };
-  
-  wireUpDataTableFor(data, "Thoughts about AI and LLM's", "yearSpecificQuestion2023");
-  mutateDataSetsToGroupRestItemsUnderYValue(data, 0.5);
-  data.datasets.forEach(ds => ds.data.sort(llmQuestionSorter()));
-  mutateDataAddLabelsToForceOrderForMostRecentYear(data);
-
-  charts["yearSpecificQuestion2023"] = new Chart(getById("yearSpecificQuestion2023").getContext("2d"), {
-    type: "bar",
-    data,
-    options: {
-      plugins: {
-        ...chartTitle("[2023] Thoughts on AI and LLM's", "Multi-select: anno 2023 in context of AoC, what are your thoughts on AI and LLM's?"),
-        ...datalabelsYFormatter(),
-        legend: false,
-      },
-    },
-  });
-
-
-  ////////////////////////////////////////////////////////////////////////////////
   // Emotions Overview Graph
   const emotions = [
-    { questionKey: "Emotions_EcstasyJoy",             questionTitle: "😁 [2025] Ecstasy and/or Joy 😁",            },
-    { questionKey: "Emotions_AdmirationTrust",        questionTitle: "🤩 [2025] Admiration and/or Trust 🤩",       },
-    { questionKey: "Emotions_TerrorFear",             questionTitle: "😱 [2025] Terror and/or Fear 😱",            },
-    { questionKey: "Emotions_AmazementSurprise",      questionTitle: "😲 [2025] Amazement and/or Surprise 😲",     },
-    { questionKey: "Emotions_GriefSadnessc",          questionTitle: "😭 [2025] Grief and/or Sadness 😭",          },
-    { questionKey: "Emotions_LoathingDisgust",        questionTitle: "🤮 [2025] Loathing and/or Disgust 🤮",       },
-    { questionKey: "Emotions_RageAnger",              questionTitle: "😡 [2025] Rage and/or Anger 😡",             },
-    { questionKey: "Emotions_VigilanceAnticipation",  questionTitle: "😬 [2025] Vigilance and/or Anticipation 😬", },
+    { questionKey: "Emotions_EcstasyJoy",             questionTitle: "😁 Ecstasy and/or Joy 😁",            },
+    { questionKey: "Emotions_AdmirationTrust",        questionTitle: "🤩 Admiration and/or Trust 🤩",       },
+    { questionKey: "Emotions_TerrorFear",             questionTitle: "😱 Terror and/or Fear 😱",            },
+    { questionKey: "Emotions_AmazementSurprise",      questionTitle: "😲 Amazement and/or Surprise 😲",     },
+    { questionKey: "Emotions_GriefSadnessc",          questionTitle: "😭 Grief and/or Sadness 😭",          },
+    { questionKey: "Emotions_LoathingDisgust",        questionTitle: "🤮 Loathing and/or Disgust 🤮",       },
+    { questionKey: "Emotions_RageAnger",              questionTitle: "😡 Rage and/or Anger 😡",             },
+    { questionKey: "Emotions_VigilanceAnticipation",  questionTitle: "😬 Vigilance and/or Anticipation 😬", },
   ];
 
-  const year2025Data = alldata.find(year => year.nr === "2025");
+  const emotionYears = alldata
+    .filter(year => year.responses.some(r => r[emotions[0].questionKey] !== undefined))
+    .toSorted((a, b) => b.nr.localeCompare(a.nr));
+  const latestEmotionYear = emotionYears[0]?.nr;
+  const emotionSetCount = 3;
+  const minCohortSize = 2;
 
   const filterOptions = ["OS", "Languages", "IDEs"]
-    .map(group => year2025Data.responses
-      .map(r => r[group])
-      .flat()
-      .reduce((result, key) => {
+    .map(group => emotionYears
+      .flatMap(year => year.responses.flatMap(r => [r[group]].flat()).map(key => ({ year: year.nr, key })))
+      .reduce((result, { year, key }) => {
         const label = `${key}`;
         let wrapper = result.find(i => i.label === label);
         if (!wrapper) {
           wrapper = {
-            count: 0,
+            counts: {},
             group,
             label,
             key: sluggify(group, label),
@@ -742,19 +916,21 @@ window.addEventListener("DOMContentLoaded", async () => {
           };
           result.push(wrapper);
         }
-        wrapper.count++;
+        wrapper.counts[year] = (wrapper.counts[year] || 0) + 1;
         return result;
       }, [])
-      .filter(i => i.count >= 2)
+      .filter(i => Object.values(i.counts).some(count => count >= minCohortSize))
       .toSorted((a, b) => a.label.localeCompare(b.label))
     )
     .flat();
+
+  const totalCounts = Object.fromEntries(emotionYears.map(year => [year.nr, year.responses.length]));
 
   filterOptions.unshift({
     label: "Everyone",
     group: "",
     key: "everyone",
-    count: year2025Data.responses.length,
+    counts: totalCounts,
     func: (_response) => true,
   });
 
@@ -762,7 +938,8 @@ window.addEventListener("DOMContentLoaded", async () => {
     label: "(hidden)",
     group: "",
     key: "hidden",
-    count: year2025Data.responses.length,
+    counts: totalCounts,
+    isPlaceholder: true,
     func: (_response) => false,
   });
 
@@ -772,28 +949,30 @@ window.addEventListener("DOMContentLoaded", async () => {
     { backgroundColor: "rgba(90, 225, 0, 0.7)" },
   ];
 
-  function getEmotionsDatasetFor({ questionKey, label, backgroundColor, func}) {
-    const responses = year2025Data.responses.filter(func).filter(r => r[questionKey] !== "");
+  function getEmotionsDatasetFor({ questionKey, yearNr, filterOption, backgroundColor }) {
+    const yearData = emotionYears.find(year => year.nr === yearNr);
+    const responses = yearData.responses.filter(filterOption.func).filter(r => r[questionKey] !== "");
     const set = {
-      label,
-      backgroundColor,
+      label: filterOption.label,
+      backgroundColor: yearNr === latestEmotionYear ? backgroundColor : hatchPattern(backgroundColor, "rgba(0, 0, 0, 1)"),
       borderColor: "rgba(0, 0, 0, 0.5)",
       borderWidth: 1,
       responseCount: responses.length,
-      hidden: label === "(hidden)",
+      hidden: !!filterOption.isPlaceholder,
+      isPlaceholder: !!filterOption.isPlaceholder,
       data: responses
         .reduce(singleAnswerReducer(questionKey), [])
         .map(percentageMapperFor({responses}))
         .sort(xSorterNumeric())
     };
     const avg = set.data.reduce((result, next) => result + (parseInt(next.x) * next.y / 100), 0);
-    set.label = `${set.label} (avg = ${avg.toFixed(1)})`
+    set.label = `${yearNr} · ${set.label} (avg = ${avg.toFixed(1)})`
     return set;
   }
 
   emotions.forEach(({ questionKey, questionTitle }) => {
-    if (!year2025Data) return;
-    
+    if (!latestEmotionYear) return;
+
     charts[`emotionsOverview_${questionKey}`] = new Chart(getById(`emotionsOverview_${questionKey}`).getContext("2d"), {
       type: "bar",
       data: {
@@ -811,9 +990,7 @@ window.addEventListener("DOMContentLoaded", async () => {
           datalabels: { display: false },
           legend: {
             labels: {
-              filter: function(legendItem, data) {
-                return !legendItem.text.startsWith("(hidden)");
-              }
+              filter: (legendItem, data) => !data.datasets[legendItem.datasetIndex].isPlaceholder,
             }
           },
         },
@@ -821,33 +998,56 @@ window.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
-  function toggleEmotionOption(targetOption, dataSetIndex) {
-    const i = dataSetIndex;
+  function updateEmotionSet(i) {
+    const yearNr = getById(`emotionYear${i}`).value;
+    const filterOption = filterOptions.find(o => o.key === getById(`emotionFilter${i}`).value);
+    getById(`emotionYear${i}`).disabled = !!filterOption.isPlaceholder;
     emotions.forEach(({questionKey}) => {
-      const filterOption = filterOptions.find(o => o.key === targetOption);
       const chart = charts[`emotionsOverview_${questionKey}`];
       chart.data.datasets[i] = getEmotionsDatasetFor({
         questionKey,
-        label: filterOption.label,
+        yearNr,
+        filterOption,
         backgroundColor: emotionsPalette[i].backgroundColor,
-        func: filterOption.func
       });
       chart.update();
     });
   }
 
-  for (let i = 0; i < 3; i++) {
+  function refreshCohortOptions(i) {
+    const yearNr = getById(`emotionYear${i}`).value;
+    getById(`emotionFilter${i}`).querySelectorAll("option").forEach(optionElement => {
+      const option = filterOptions.find(o => o.key === optionElement.value);
+      if (option.isPlaceholder) return;
+      const count = option.counts[yearNr] || 0;
+      optionElement.innerText = `${option.label} - (${count} respondents)`;
+      optionElement.disabled = count < minCohortSize;
+    });
+  }
+
+  for (let i = 0; i < emotionSetCount && latestEmotionYear; i++) {
     const wrapperForDropdown = createElement("div");
     const filterLabel = createElement("label", `Set ${i + 1}:`)
+    const yearDropdown = createElement("select");
     const filterDropdown = createElement("select");
 
     wrapperForDropdown.appendChild(filterLabel);
+    wrapperForDropdown.appendChild(yearDropdown);
     wrapperForDropdown.appendChild(filterDropdown);
     wrapperForDropdown.classList = "emotions-wrapper";
 
+    yearDropdown.id = `emotionYear${i}`;
+    yearDropdown.setAttribute("aria-label", `Set ${i + 1} survey year`);
+    filterLabel.setAttribute("for", `emotionYear${i}`);
+    emotionYears.forEach(year => {
+      const optionElement = createElement("option", year.nr);
+      optionElement.value = year.nr;
+      yearDropdown.appendChild(optionElement);
+    });
+
     filterDropdown.classList ="glowing";
     filterDropdown.id = `emotionFilter${i}`;
-    filterLabel.setAttribute("for", `emotionFilter${i}`);
+    filterDropdown.setAttribute("aria-label", `Set ${i + 1} respondent group`);
 
     let optGroup = null;
 
@@ -857,9 +1057,9 @@ window.addEventListener("DOMContentLoaded", async () => {
         optGroup.label = option.group;
         filterDropdown.appendChild(optGroup);
       }
-      const optionElement = createElement("option", option.label.startsWith("(hidden)") ? "(hidden)" : `${option.label} - (${option.count} respondents)`);
+      const optionElement = createElement("option", option.label);
       optionElement.value = option.key;
-      
+
       if (option.group === "") filterDropdown.appendChild(optionElement);
       else optGroup.appendChild(optionElement);
     });
@@ -868,13 +1068,16 @@ window.addEventListener("DOMContentLoaded", async () => {
       setTimeout(() => document.querySelectorAll(".glowing").forEach(el => el.classList.remove("glowing")), 2000);
     });
 
-    filterDropdown.addEventListener("change", event => {
-      const targetOption = event.target.value;
-      toggleEmotionOption(targetOption, i);
-      setQueryParam(`ef${i}`, targetOption, "section-emotions");
+    yearDropdown.addEventListener("change", () => {
+      refreshCohortOptions(i);
+      updateEmotionSet(i);
+      setQueryParam(`ey${i}`, yearDropdown.value, "section-emotions");
     });
 
-    if (i === 0) filterDropdown.value = "Everyone"
+    filterDropdown.addEventListener("change", () => {
+      updateEmotionSet(i);
+      setQueryParam(`ef${i}`, filterDropdown.value, "section-emotions");
+    });
 
     getById("emotion-selects").appendChild(wrapperForDropdown);
   }
@@ -886,6 +1089,11 @@ window.addEventListener("DOMContentLoaded", async () => {
     return filterOptions.find(o => o.key === value) ? value : null;
   }
 
+  function getYearParam(name) {
+    const value = params.get(name);
+    return emotionYears.find(year => year.nr === value) ? value : null;
+  }
+
   function setQueryParam(name, value, hashFragment = null) {
     const url = new URL(window.location);
     const params = url.searchParams;
@@ -895,19 +1103,17 @@ window.addEventListener("DOMContentLoaded", async () => {
     window.history.pushState({}, '', url.toString());
   }
   
-  const filter0 = getParam("ef0") || "everyone";
-  const filter1 = getParam("ef1") || "hidden";
-  const filter2 = getParam("ef2") || "hidden";
+  const hasEmotionParams = [...params.keys()].some(key => /^e[fy]\d$/.test(key));
+  const defaultEmotionSets = hasEmotionParams
+    ? [{ filter: "everyone", year: latestEmotionYear }]
+    : emotionYears.slice(0, 2).map(year => ({ filter: "everyone", year: year.nr }));
 
-  function initializeEmotionFilter(i, key) {
-    const select = getById(`emotionFilter${i}`);
-    select.value = key;
-    toggleEmotionOption(key, i);
+  for (let i = 0; i < emotionSetCount && latestEmotionYear; i++) {
+    getById(`emotionYear${i}`).value = getYearParam(`ey${i}`) || defaultEmotionSets[i]?.year || latestEmotionYear;
+    getById(`emotionFilter${i}`).value = getParam(`ef${i}`) || defaultEmotionSets[i]?.filter || "hidden";
+    refreshCohortOptions(i);
+    updateEmotionSet(i);
   }
-
-  initializeEmotionFilter(0, filter0);
-  initializeEmotionFilter(1, filter1);
-  initializeEmotionFilter(2, filter2);
 
   ////////////////////////////////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////////
@@ -915,8 +1121,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   function toggleYear(year, visible) {
     for (let key in charts) {
       if (key === "responsesPerDay") continue; // Allows for indivindual toggling
-      if (key === "yearSpecificQuestion2023") continue; // Never toggle 2023-specific question
-      if (key === "yearSpecificQuestion2024") continue; // Never toggle 2024-specific question
       charts[key].data.datasets.forEach((dataset) =>{
         if (dataset.label === year) {
           const idx = charts[key].data.datasets.indexOf(dataset);

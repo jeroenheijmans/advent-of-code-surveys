@@ -294,6 +294,15 @@ const columns = {
 
   /////////////////////////////////
   // 2022 and beyond:
+  'Have/will you get at least one ⭐ in Advent of Code 2026?': {
+    header: 'Participates_in_2026',
+    answers: {
+      'Not really, but I\'m involved in some other way, (e.g. moderating the Subreddit)': 'Yes',
+      'No': 'No',
+      'Yes, (mostly) in december 2026': 'Yes',
+      'Yes, (mostly) after 2026': 'Yes',
+    }
+  },
   'Have/will you get at least one ⭐ in Advent of Code 2025?': {
     header: 'Participates_in_2025',
     answers: {
@@ -744,6 +753,7 @@ const columns = {
        answer = answer.replace("jq, dc, graphviz", "jq;dc;graphviz");
        answer = answer.replace("Kenpali (language I created)", "My own language: Kenpali");
        answer = answer.replace("V, Odin", "V;Odin");
+       answer = answer.replace("Pascal (Free Pascal), TCL", "Pascal;TCL");
        
        if (answer.includes(' and ')) {
          console.warn("  => DANGER! Language with 'and':", answer);
@@ -1205,6 +1215,8 @@ const columns = {
       answer = answer.replace("IPython / Jupyter;Brython, GitHub", "IPython / Jupyter;Brython;GitHub");
       answer = answer.replace("Probably moving to Kakoune soon", "Kakoune");
       answer = answer.replace("Typescriptlang.org onecompiler.com", "TypeScriptLang.org;OneCompiler");
+      answer = answer.replace("phone: QPython, Minecraft, mac: Apple Script Editor", "QPython;Minecraft;Apple Script Editor");
+      answer = answer.replace("Acme, Lazarus, FP (Free Pascal IDE)", "Acme;Lazarus;Free Pascal IDE");
     
 
       if (answer.includes(', ')) {
@@ -1532,6 +1544,35 @@ const columns = {
       '5 or more': '5+',
     },
   },
+  // Same question, asterisks dropped from the title in 2026:
+  'How many private leaderboards are you active in?': {
+    header: 'Private_Leaderboard_Count',
+    answers: {
+      '5 or more': '5+',
+    },
+  },
+  // New in 2026
+  'Primary AI tool(s) -if any- used for AoC {YEAR}?': {
+    header: 'AI_Tools',
+    multi: true,
+    answers: {
+      "_NONE! I use (near-)zero AI tooling to solve the puzzles.": "None",
+
+      "Claude Code but only as a language tutor/documentation reference.": "Claude Code (Anthropic)",
+      "I'm going to strive to maintain minimal usage, but if I do use one it will be Claude Code": "Claude Code (Anthropic)",
+
+      "chatgpt.com": "ChatGPT",
+      "ChatGPT to reduce the linecount of my solutions by a factor of 10!!": "ChatGPT",
+      "Ollama qwen2.5-coder-7b-base for code completion": "Ollama",
+      "duck.ai": "Duck.ai",
+      "Freebuff maybe": "Freebuff",
+    },
+    postProcess: answer => {
+      if (!answer) return '';
+      if (answer.length > 280) return answer.substring(0, 270) + '...';
+      return answer;
+    }
+  },
   'I participate in AoC...': {
     header: 'Reason_for_participating',
     multi: true,
@@ -1541,6 +1582,7 @@ const columns = {
       'to make or top the leaderboards': 'for leaderboards',
       'to learn to code': 'learn to code',
       'to learn an additional language': 'learn new language',
+      'to learn more about AI and AI tooling': 'learn about AI',
       'to improve my skills': 'improve skills',
       'to add to my resumé': 'add to resumé',
       'because I\'m forced to participate': 'forced to participate',
@@ -1716,6 +1758,40 @@ const columns = {
     },
   },
 };
+
+////////////////////////////////////////////////////////////////////////////////
+// Previous-years questions ("Did you participate in..." up to 2025, and
+// "Did you solve one or more days for AoC..." from 2026) are Yes/No in 2026.
+// Older editions had Dec/Later/Involved otherwise: these are all folded to 'Yes'.
+const aocThemes = {
+  2015: 'Star-powered Machine',
+  2016: 'Easter Bunny HQ',
+  2017: 'Naughty or Nice list',
+  2018: 'Time Travel',
+  2019: 'Spacecraft',
+  2020: 'Tropical Island Vacation',
+  2021: 'The Ocean',
+  2022: 'Jungle',
+  2023: 'Floating Islands',
+  2024: 'Historian Hysteria',
+  2025: 'North Pole Decoration',
+};
+
+Object.entries(aocThemes).forEach(([yr, theme]) => {
+  columns[`Did you solve one or more days for AoC ${yr}? ("${theme}")`] = {
+    header: `Participates_in_${yr}`,
+    answers: { 'Yes': 'Yes', 'No': 'No' },
+  };
+});
+
+const foldToYes = { 'Dec': 'Yes', 'Later': 'Yes', 'Involved otherwise': 'Yes' };
+Object.entries(columns)
+  .filter(([key]) => key.startsWith('Did you participate in '))
+  .forEach(([_, info]) => {
+    Object.keys(info.answers).forEach(k => {
+      info.answers[k] = foldToYes[info.answers[k]] || info.answers[k];
+    });
+  });
 
 export const getParseCallback = (year) => function callback(err, records) {
   console.log('------------------------------');

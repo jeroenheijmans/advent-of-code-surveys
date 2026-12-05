@@ -51,7 +51,7 @@ header {
   overflow-x: clip;
   position: sticky;
   top: 0px;
-  padding: 10px;
+  padding: 10px 20px;
   margin-bottom: 10px;
   background: #eee;
   border-bottom: 1px solid var(--bg-darkest);
@@ -159,7 +159,8 @@ footer {
 .charts {
   margin: 20px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, ...) instead of 1fr, so a (fixed pixel width) canvas can't keep its column from shrinking */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   margin-bottom: 60px;
 }
@@ -173,9 +174,253 @@ footer {
 }
 
 .chart-container {
+  min-width: 0;
+  container-type: inline-size; /* Enables cqi units for .chart-canvas */
   padding: 10px;
   border: 1px solid var(--bg-darkest);
   background: var(--bg-dark);
+}
+
+/* Dedicated, relatively positioned wrapper Chart.js sizes the canvas to (maintainAspectRatio is off).
+ * Height follows the container's width (1.75:1), capped to keep charts within the viewport's height. */
+.chart-canvas {
+  position: relative;
+  height: clamp(300px, calc(100cqi / 1.75), 65vh);
+}
+
+.heatmap-title {
+  text-align: center;
+  font-size: 24px;
+  font-weight: normal;
+  margin: 0;
+}
+
+.heatmap-subtitle {
+  text-align: center;
+  font-size: 12px;
+  margin-bottom: 20px;
+  color: var(--fg-light);
+}
+
+.heatmap-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.heatmap {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.heatmap th,
+.heatmap td {
+  border: 1px solid rgba(255, 255, 255, 0.1); /* Same as the Chart.js grid lines */
+}
+
+.heatmap th {
+  font-weight: normal;
+  color: var(--fg-light);
+  padding: 2px 4px;
+}
+
+.heatmap tbody th {
+  text-align: right;
+  padding-right: 6px;
+}
+
+.heatmap tfoot th.current {
+  font-weight: bold;
+  color: var(--fg-lighter);
+}
+
+.heatmap td {
+  color: #fff;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.7);
+  padding: 2px 4px;
+  min-width: 2.6em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.heatmap td.empty {
+  background: transparent;
+}
+
+.chart-container.full-width {
+  grid-column: 1 / -1;
+}
+
+/* Year toggles for a single (non Chart.js) visual, mimicking a chart legend */
+.year-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 16px;
+  margin-bottom: 16px;
+}
+
+.year-legend-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.year-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--fg-light);
+  background: transparent;
+  border: 1px solid var(--bg-dark-min-1);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.year-chip:hover {
+  border-color: var(--fg-light);
+}
+
+.year-chip-swatch {
+  width: 24px;
+  height: 10px;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+}
+
+.year-chip[aria-pressed="false"] {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.year-chip[aria-pressed="true"] {
+  color: var(--fg-lighter);
+  border-color: var(--chip-border);
+}
+
+.year-legend-count {
+  font-size: 0.8rem;
+  color: var(--fg-dark);
+}
+
+/* Collapsed state for (very) tall content: fixed height with a fade-out at the bottom */
+.expandable-clip {
+  position: relative;
+  max-height: 280px;
+  overflow: hidden;
+  transition: max-height 0.6s ease-in-out;
+}
+
+.expandable-clip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100px;
+  background: linear-gradient(to bottom, transparent, var(--bg-dark));
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+.expandable-clip.expanded::after,
+.expandable-clip.fits::after {
+  opacity: 0;
+}
+
+.expandable-toggle {
+  display: block;
+  margin: 10px auto;
+  border: 1px solid transparent;
+  padding: 8px 16px;
+  background: var(--primary-light);
+  color: var(--bg-dark);
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.expandable-toggle:hover {
+  background-color: var(--bg-darkest);
+  color: var(--primary-light);
+}
+
+.combo-heatmap {
+  width: auto;
+  margin: 0 auto;
+  font-size: 0.65rem;
+  line-height: 1;
+}
+
+.combo-heatmap td {
+  min-width: 0;
+  width: 2.2em;
+  height: 2.2em;
+  padding: 0;
+}
+
+.combo-heatmap thead th {
+  vertical-align: bottom;
+  padding: 4px 0;
+}
+
+.combo-heatmap thead th > span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+/* Language names stay in view while scrolling horizontally */
+.combo-heatmap tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  white-space: nowrap;
+  background: var(--bg-dark);
+}
+
+.combo-heatmap th {
+  font-size: 0.8rem;
+}
+
+/* Subtle row + column highlight (the column gets .hover-col from JS) */
+/* Inset shadows as "borders": with border-collapse, neighbouring cells would win border conflicts */
+.heatmap {
+  --hover-line: rgba(255, 255, 255, 0.35);
+}
+
+.heatmap tbody tr:hover > * {
+  box-shadow: inset 0 1px 0 var(--hover-line), inset 0 -1px 0 var(--hover-line);
+}
+
+.heatmap .hover-col {
+  box-shadow: inset 1px 0 0 var(--hover-line), inset -1px 0 0 var(--hover-line);
+}
+
+.heatmap tbody tr:hover > .hover-col {
+  box-shadow: inset 0 0 0 1px var(--hover-line);
+}
+
+.heatmap tbody tr:hover > th,
+.heatmap th.hover-col {
+  color: var(--secondary-light);
 }
 
 .chart-note {
@@ -299,11 +544,7 @@ footer {
 
 @media (max-width: 1400px) {
   .charts {
-    grid-template-columns: 1fr;
-  }
-
-  .chart-container.year-specific-question {
-    grid-column: 1 / 1;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -318,6 +559,10 @@ footer {
 
   .datatable {
     font-size: 0.7rem;
+  }
+
+  .chart-canvas {
+    height: clamp(300px, 100cqi, 75vh);
   }
 
   .datatable th,
@@ -347,4 +592,12 @@ footer {
   #charts, #intro {
     margin: 20px 10px;
   }
+
+  .heatmap {
+    font-size: 0.6rem; /* ~70% of the normal 0.85rem */
+  }
+}
+
+.chart-description.centered {
+  text-align: center;
 }
