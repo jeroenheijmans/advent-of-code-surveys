@@ -63,7 +63,7 @@
         <div class="chart-container">
           <div class="chart-canvas"><canvas id="language" aria-describedby="languageDescription"><p>Chart showing (top) used languages</p></canvas></div>
           <p id="languageDescription" class="chart-description">
-            Bar chart showing that <strong>the top 2 remains Python 3 (>41%) followed by Rust (>17%)</strong>. JavaScript dropped several spots from 2023, after (in order) C++, C#, Go, and even Java. TypeScript is just behind JavaScript. A whopping 24.5% of "Other..." answers. Python 2 is shown in the graph at a tiny percentage, only because the earliest survey years gave it a much larger percentage.
+            Bar chart showing that <strong>the top three is Python 3 (±40%) followed by Rust (±17%) and C++ (±10%) in solidified third place</strong>. Biggest drop in 2026 since 2025 is for Go, from ±6.9% down to ±4.8%. <strong>Interestingly, the long tail is highest it's ever been</strong>: a clear jump against previous years.
             Toggle data table for <em>all</em> the data.
           </p>
           <div class="chart-dump" id="languageDump"></div>
@@ -71,7 +71,7 @@
         <div class="chart-container">
           <div class="chart-canvas"><canvas id="ide" aria-describedby="ideDescription"><p>Chart showing the (top) used IDEs</p></canvas></div>
           <p id="ideDescription" class="chart-description">
-            Bar chart showing IDE's used. VSCode down another couple % to 42.4%. Neovim has stabilized in second place, and Vim equally stabilized. When enabling older years, especially 2018, a stark change is seen, amongst which the demise of "Atom". And, 18.4% of "Other..." IDE's were used.
+            Bar chart showing IDE's used. VSCode keeps declining, down to 37.2% in 2026. Neovim a stable second place, and its sibling Vim in solid third. Jumping up a bit in 2026 are Zed (5th place) and Helix (9th place). Enabling only 2018 and 2026 through the legend in this graph can provide extra insight!
             Toggle data table for <em>all</em> the data.
           </p>
           <div class="chart-dump" id="ideDump"></div>
@@ -95,33 +95,36 @@
         <div class="chart-container">
           <div class="chart-canvas"><canvas id="aiTools" aria-describedby="aiToolsDescription"><p>Chart showing the (top) used AI tools</p></canvas></div>
           <p id="aiToolsDescription" class="chart-description">
-            Bar chart showing which AI tools (if any) respondents use for AoC. This question is new since 2026.
+            Bar chart showing which AI tools (if any) respondents use for AoC. This question is new since 2026, note that the question was <em>optional</em>. An overwhelming 87.5% of respondents indicate they use "none or nearly no AI tools". Those that do, are spread across the various tools, with Claude Code at the top.
           </p>
+          <p class="chart-note">Note: Any answer (including custom ones) quite close enough was grouped with the rest of the "None" answers.</p>
           <div class="chart-dump" id="aiToolsDump"></div>
         </div>
         <div class="chart-container">
           <div class="chart-canvas"><canvas id="operatingSystem" aria-describedby="operatingSystemDescription"><p>Chart showing used (primary) operating systems</p></canvas></div>
           <p id="operatingSystemDescription" class="chart-description">
-            Bar chart showing an ongoing decline in Windows usage since 2022, but an almost equal uptake in WSL usage in those years. On the whole, Windows, Linux, and macOS have roughly equal shares. Oh, and the data table has plenty of cool "Other..." answers too!
+            Bar chart showing what primary operating system folks like to use, and <strong>in 2026 it happened: Linux overtook Windows in the number 1 spot!</strong>. Oh, and the data table has plenty of cool "Other..." answers too!
             Toggle data table for <em>all</em> the data.
           </p>
           <p class="chart-note">⚠ Note: In 2023 'WSL' (along with 'Android', 'iOS', and 'IPadOs') became built-in options, heavily increasing their representation.</p>
+          <p class="chart-note">Note: making this question single-select in the original 2018 survey was a mistake (as the "Other..." answers show), but it's been kept over the years still to make the comparison fair (changing to multi-select would likely heavily skew the way folks answer the question). See "Other..." data table for combinations folks indicated using.</p>
           <div class="chart-dump" id="operatingSystemDump"></div>
         </div>
         <div class="chart-container">
           <div class="chart-canvas"><canvas id="participationReason" aria-describedby="participationReasonDescription"><p>Chart showing the reason for participating</p></canvas></div>
           <p id="participationReasonDescription" class="chart-description">
-            Bar chart showing "Reasons for participating": unchanged again in 2025, it's <strong>extremely curious and interesting that the top responses are <em>this</em> stable over the years!</strong> The value is not in the chart here, really: but in the data table.
+            Bar chart showing "Reasons for participating": in 2026 yet again same distribution roughly, it's <strong>extremely curious and interesting that the top responses are <em>this</em> stable over the years!</strong> The value is not in the chart here, really: but in the data table.
             Toggle data table for <em>all</em> the data.
             And gasp at the heartwarming, disconcerting, pleasing, fun, and lovely responses folks wrote!
           </p>
           <p class="chart-note">Note: "For Santa!" was not a default answer in the survey until 2020 onwards.</p>
+          <p class="chart-note">Note: In 2026 many of you indicated "<em>To avoid AI for a moment!</em>" in some form - they are not grouped (yet) but found in the data table.</p>
           <div class="chart-dump" id="participationReasonDump"></div>
         </div>
         <div class="chart-container">
           <div class="chart-canvas"><canvas id="leaderboardsPrivate" aria-describedby="leaderboardsPrivateDescription"><p>Chart showing number of private leaderboards one is involved in</p></canvas></div>
           <p id="leaderboardsPrivateDescription" class="chart-description">
-            Private leaderboard usage stays relatively stable over the years, even in 2025 when the Global Leaderboard was removed. Most people are on 0 or 1 private leaderboards, around 15% are on 2 leaderboards, and things drop off from there.
+            Private leaderboard usage is starting to change a little more towards "0" (no) leaderboards in 2026. Otherwise the distribution still remains quite stable.
             Toggle data table for <em>all</em> the data.
           </p>
           <div class="chart-dump" id="leaderboardsPrivateDump"></div>
@@ -131,14 +134,14 @@
           <div class="heatmap-subtitle">Percentage "Yes" for having done a previous event during that year.</div>
           <div id="participationTiming" class="heatmap-wrapper" aria-describedby="participationTimingDescription"></div>
           <p id="participationTimingDescription" class="chart-description">
-            Per survey year (columns), the percentage who solved days of each AoC year (rows).
-          </p>
+            Per survey year (columns), the percentage who solved days of each AoC year (rows).</p>
+          <p class="chart-note">Note: Before 2026 the survey asked if you participate in December of it's year, from 2026 that distinction has been dropped and all "Yes" answers are grouped.</p>
           <div class="chart-dump" id="participationTimingDump"></div>
         </div>
         <div class="chart-container">
           <div class="chart-canvas"><canvas id="responsesPerDay" aria-describedby="responsesPerDayDescription"><p>Line chart showing cumulative number of responses to the survey</p></canvas></div>
           <p id="responsesPerDayDescription" class="chart-description">
-            Line chart with 2025 highlighted, showing the number of survey responses per day (cumulative). We had only 12 days of puzzling and the survey closed around the 12th of December as well, explaining the line from staying flat from there on out.
+            Line chart with 2026 highlighted, showing the number of survey responses per day (cumulative). We had only 12 days of puzzling and the survey closed around the 12th of December as well, explaining the line from staying flat from there on out.
           </p>
           <div class="chart-dump" id="responsesPerDayDump"></div>
         </div>

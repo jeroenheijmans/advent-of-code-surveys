@@ -25294,7 +25294,7 @@
     "Participates_in_2021": "Yes",
     "Languages": [
       "Rust",
-      "BQN",
+      "bqn",
       "Smalltalk"
     ],
     "IDEs": [
@@ -42991,9 +42991,9 @@
       "Lua"
     ],
     "IDEs": [
-      "CraftOS-PC (ComputerCraft emulator)"
+      "Computercraft"
     ],
-    "OS": "CraftOS (Lua-based OS for ComputerCraft)",
+    "OS": "CraftOS",
     "Global_Leaderboard_Participation": "No, not interested",
     "Private_Leaderboard_Count": "5+",
     "Reason_for_participating": [

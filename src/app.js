@@ -578,7 +578,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     plugins: [topBarsPlugin],
     options: {
       plugins: {
-        topBars: { yThreshold: 3, minBars: 6 },
+        topBars: { yThreshold: 3, minBars: 5 },
         ...chartTitle("Primary AI Tool(s)", "multi-select; question available since 2026 only"),
         ...datalabelsYFormatter(),
       },

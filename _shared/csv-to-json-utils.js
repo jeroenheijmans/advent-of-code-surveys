@@ -50,6 +50,10 @@ function redact(answer) {
     if (/(?<!brain)fuck/i.test(answer)) return "<redacted>";
     return answer;
   }
+
+  if (/f\*ck/i.test(answer)) {
+    return "<redacted>";
+  }
   
   return answer; // Or so we assume/hope...
 }
@@ -507,7 +511,8 @@ const columns = {
       "awk": "AWK",
       "Awk": "AWK",
       "Basic": "BASIC",
-      "bqn": "BQN",
+      "batch": "Batch",
+      "Batchfile": "Batch",
       "brainfuck": "Brainfuck",
       "Clojure": "Clojure/ClojureScript",
       "Coffeescript": "CoffeeScript",
@@ -515,6 +520,7 @@ const columns = {
       "coffeeScript": "CoffeeScript",
       "common lisp": "Common Lisp",
       "Custom language": "Custom Language",
+      "Custom scripting language": "Custom Language",
       "custom": "Custom Language",
       "Dart!": "Dart",
       "dart": "Dart",
@@ -563,6 +569,7 @@ const columns = {
       "Intersystems Cache Object Script (COS)": "Intersystems Objectscript",
       "Janet (janet-lang-org)": "Janet",
       "JQ": "jq",
+      "Jq": "jq",
       "k": "K",
       "Korn Shell (ksh)": "Korn Shell",
       "Labview": "LabVIEW",
@@ -576,6 +583,7 @@ const columns = {
       "mcfunction (Minecraft)": "Minecraft",
       "My own language": "My own language!",
       "My own": "My own language!",
+      "My own self made language": "My own language!",
       "my own scripting language": "My own language!",
       "My own toy language": "My own language!",
       "my own programming language": "My own language!",
@@ -596,6 +604,7 @@ const columns = {
       "Wing (my own)": "My own language: Wing",
       "Sack (mine)": "My own language: Sack",
       "Sack (own work)": "My own language: Sack",
+      "Solar (custom language)": "My own language: Solar",
       "Lox (custom language from https://craftinginterpreters.com)": "My own language: Lox, using 'craftinginterpreters'",
       "SLAFL, my custom language interpreter (you can search on github)": "My own language: SLAFL",
       "XallScript (my own scripting language))": "My own language: XallScript",
@@ -607,6 +616,7 @@ const columns = {
       "Ocaml": "OCaml",
       "OCamL": "OCaml",
       "Octave (v. close to Matlab)": "Octave",
+      "octave": "Octave",
       "GNU Octave": "Octave",
       "Lean 4": "Lean",
       "GNU Pascal": "Pascal",
@@ -634,6 +644,7 @@ const columns = {
       "q/kdb+": "Q/KDB+",
       "probably racket": "Racket",
       "roc": "Roc",
+      "Gallina/ Rocq": "Rocq",
       "Racket/Scheme": "Racket",
       "Scheme/Racket": "Racket",
       "Perl 6 / Raku": "Raku",
@@ -681,6 +692,7 @@ const columns = {
       "vimscript": "Vimscript",
       "Visual Basic 6": "VB6",
       "WebAssembly": "WASM",
+      "WAST/WASM": "WASM",
       "Wolfram Language / Mathematica": "Wolfram;Mathematica",
       "WolfLang": "Wolfram",
       "Wolfram 14.1": "Wolfram",
@@ -754,6 +766,10 @@ const columns = {
        answer = answer.replace("Kenpali (language I created)", "My own language: Kenpali");
        answer = answer.replace("V, Odin", "V;Odin");
        answer = answer.replace("Pascal (Free Pascal), TCL", "Pascal;TCL");
+       answer = answer.replace("Lisp;Basic (X11-basic, Commodore 64 Basic)", "Lisp;X11-basic;Commodore 64 Basic");
+       answer = answer.replace("Bash/Shell;Gleam;Java;OCaml;v, unison, koka", "Bash/Shell;Gleam;Java;OCaml;V;Unison;Koka");
+       answer = answer.replace("SCHEME;hysterical, unintelligible vocalizations", "SCHEME;Hysterical unintelligible vocalizations");
+       answer = answer.replace("Trilogy (https://github.com/foxfriends/trilogy)", "Trilogy");
        
        if (answer.includes(' and ')) {
          console.warn("  => DANGER! Language with 'and':", answer);
@@ -815,14 +831,20 @@ const columns = {
       "Chrome dev console (:": "Chrome",
       "chrome dev tools": "Chrome",
       "Chrome dev tools": "Chrome",
+      "chrome dev tools console": "Chrome",
       "Chrome Developer Tools": "Chrome",
       "Chrome DevTools...": "Chrome",
       "Chrome DevTools": "Chrome",
       "Google Chrome Console": "Chrome",
+      "Google Chrome Browser console": "Chrome",
 
       "clion": "CLion",
       "Clion": "CLion",
       
+      "ComputerCraft": "Computercraft",
+      "CraftOS-PC (ComputerCraft emulator)": "Computercraft",
+      "Computercraft (cc: tweaked)": "Computercraft",
+
       "AWS Cloud9 IDE": "AWS Cloud9",
       "Cloud9": "AWS Cloud9",
       
@@ -856,6 +878,7 @@ const columns = {
       "Dyalog APL IDE": "Dyalog RIDE",
       "Dyalog APL": "Dyalog RIDE",
       "Dyalog RIDE": "Dyalog RIDE",
+      "Dyalog Ride": "Dyalog RIDE",
       "Ride": "Dyalog RIDE",
       "RIDE": "Dyalog RIDE",
 
@@ -880,10 +903,14 @@ const columns = {
       "Gnat studio": "GNAT Studio",
       "GPS (Gnat Programming Studio)": "GNAT Studio",
 
+      "GitHub Codespace": "GitHub Codespaces",
+      "GitHub code spaces": "GitHub Codespaces",
+
       "GameMaker Studio 2": "GameMaker",
       "geany": "Geany",
       "gedit + console": "Gedit",
       "gedit": "Gedit",
+      "GEdit": "Gedit",
       "Notepad (vanilla)/gedit": "Gedit",
       "Goland": "GoLand",
       "Godot Engine": "Godot",
@@ -898,7 +925,10 @@ const columns = {
       "Google Collaborate": "Google Colab",
 
       "Google Sheets in Chrome Browser": "Google Sheets",
+      "Google Sheets in a Chrome Browser": "Google Sheets",
       "google sheets": "Google Sheets",
+
+      "Gram (Zed fork)": "Gram",
 
       "Helix (https://helix-editor.com/)": "Helix",
       "Helix editor": "Helix",
@@ -954,6 +984,7 @@ const columns = {
       "KATE": "Kate",
       "kate": "Kate",
       "kate/kwrite": "Kate",
+      "Kate/KDevelop": "Kate",
 
       "Midnight Commander (mcedit)": "mcedit",
       "midnight commander": "mcedit",
@@ -983,6 +1014,11 @@ const columns = {
       "My own editor": "My own editor!",
       "my own unpublished Notepad clone": "My own editor!",
       "my own Notepad clone (unpublished)": "My own editor!",
+      "custom": "My own editor!",
+      "Own text editor": "My own editor!",
+      "My own editor and script to compile and run when file is saved": "My own editor!",
+      "custom text editor i wrote myself": "My own editor!",
+      "custom one I wrote for AoC": "My own editor!",
 
       "nano": "Nano",
 
@@ -1005,6 +1041,7 @@ const columns = {
       "None (or Resonite, I suppose)": "Resonite",
 
       "Notepad.exe": "Notepad",
+      "notepad.exe": "Notepad",
       "notepad": "Notepad",
       "Notepad Texteditor": "Notepad",
 
@@ -1014,6 +1051,7 @@ const columns = {
       "ObservableHQ": "Observable",
 
       "onecompiler.com": "OneCompiler",
+      "onecompiler": "OneCompiler",
 
       "Onivim2": "OniVim2",
       "https://www.onlinegdb.com/": "OnlineGDB",
@@ -1124,6 +1162,8 @@ const columns = {
       "Terminal with a vi-like editor.": "Terminal",
       "terminal with gcc and g++": "Terminal",
 
+      "Some online typescript playground": "Typescript Playground",
+
       "tio.run": "TIO.run",
       "tio.run on my phone": "TIO.run",
       "https://www.typescriptlang.org": "Typescript Playground",
@@ -1146,6 +1186,7 @@ const columns = {
 
       "codium": "VSCodium",
       "Codium": "VSCodium",
+      "Codium (which is just open source VScode)": "VSCodium",
       "Specifially VSCodium": "VSCodium",
       "Visual Studio Codium": "VSCodium",
       "VS Codium": "VSCodium",
@@ -1217,7 +1258,10 @@ const columns = {
       answer = answer.replace("Typescriptlang.org onecompiler.com", "TypeScriptLang.org;OneCompiler");
       answer = answer.replace("phone: QPython, Minecraft, mac: Apple Script Editor", "QPython;Minecraft;Apple Script Editor");
       answer = answer.replace("Acme, Lazarus, FP (Free Pascal IDE)", "Acme;Lazarus;Free Pascal IDE");
-    
+      answer = answer.replace("Gram, zed fork", "Gram");
+      answer = answer.replace("Visual Studio;Wing Personal, DrRacket", "Visual Studio;Wing Personal;DrRacket");
+      answer = answer.replace("defaut python ide", "Python default IDE");
+      answer = answer.replace("Made a browser based AOC styled IDE with Claude where I can write code without AI", "My own editor: Claude-created IDE to write code without AI");
 
       if (answer.includes(', ')) {
         console.warn("  => DANGER! IDE with ', ':", answer);
@@ -1262,6 +1306,7 @@ const columns = {
       'OpenBSD': 'BSD (OpenBSD)',
       'FreeBSD': 'BSD (FreeBSD)',
       'aquaBSD': 'BSD (aquaBSD)',
+      'NetBSD': 'BSD (NetBSD)',
       'dragonfly bsd': 'BSD (DragonflyBSD)',
       'BSD, but also Linux': 'Combi of BSD/Linux',
       'BSD, Linux': 'Combi of BSD/Linux',
@@ -1298,6 +1343,7 @@ const columns = {
       'Windows, with VS Code connecting to a remote session on a Linux server': 'Combi of Windows/Linux',
       'Linux or Windows, depending on which laptop is closer': 'Combi of Windows/Linux',
       'Linux VPS, using Putty on Windows to reach it': 'Combi of Windows/Linux',
+      'Even Split: Desktop is Windows, Laptop is Linux. Starting on desktop and taking laptop with me on vacation exactly halfway though.': 'Combi of Windows/Linux',
 
       '50/50 Between WSL and Linux (Desktop/Laptop)': 'Combi of WSL/Linux',
 
@@ -1376,6 +1422,7 @@ const columns = {
       'Windows and MacOS': 'Combi of Windows/macOS',
       'Mac and Windows': 'Combi of Windows/macOS',
       '50/50 macOS and Windows': 'Combi of Windows/macOS',
+      'Mac and windows': 'Combi of Windows/macOS',
 
       'macOS + Linux (toolchain in docker)': 'Combi of Linux/macOS',
       'Linux at home -> macOS for travel': 'Combi of Linux/macOS',
@@ -1387,12 +1434,20 @@ const columns = {
       'iOs': 'iOS',
       'Linux or Chrome OS': 'Combi of Linux/ChromeOS',
       'Android and Windows': 'Combi of Windows/Android',
+      '50/50% split windows desktop/android phone': 'Combi of Windows/Android',
 
       'All of the above (varies by day)': 'All of them',
       'All of them equally. Windows in desktop. Linux in personal laptop. MacOS in work laptop.': 'All of them',
 
       'plan9': 'Plan 9',
+      'I uses Plan9 for a day or two.': 'Plan 9',
       
+      'craftos': 'CraftOS',
+      'Craftos': 'CraftOS',
+      'craftOS': 'CraftOS',
+      'Craft OS': 'CraftOS',
+      'CraftOS (Lua-based OS for ComputerCraft)': 'CraftOS',
+
       '': '(Blank)',
     },
   },
@@ -1558,17 +1613,35 @@ const columns = {
     answers: {
       "_NONE! I use (near-)zero AI tooling to solve the puzzles.": "None",
 
-      "Claude Code but only as a language tutor/documentation reference.": "Claude Code (Anthropic)",
-      "I'm going to strive to maintain minimal usage, but if I do use one it will be Claude Code": "Claude Code (Anthropic)",
+      "genuinely zero AI usage.": "None",
+      "NONE whatsoever!!": "None",
+      "NONE! I use zero AI tooling to solve the puzzles.": "None",
+      "Not \"near zero\". Absolutely zero!!!": "None",
+      "Zero - zilch - none - not near 0, actual 0": "None",
+
+      "gemini": "Gemini",
+      "Gemini (Google) as chat, not agent.": "Gemini",
+      "Gemini online for debugging if I'm stuck for too long": "Gemini",
+      "Google Gemini": "Gemini",
 
       "chatgpt.com": "ChatGPT",
+      "Chat GPT": "ChatGPT",
+      "Chatgpt to help with thought process": "ChatGPT",
+      "Chatgpt without codex": "ChatGPT",
       "ChatGPT to reduce the linecount of my solutions by a factor of 10!!": "ChatGPT",
+      
       "Ollama qwen2.5-coder-7b-base for code completion": "Ollama",
+      
       "duck.ai": "Duck.ai",
+
       "Freebuff maybe": "Freebuff",
     },
     postProcess: answer => {
       if (!answer) return '';
+
+      // Dumb but effective solution: moderating some of the answers by hand so it renders nicely
+      // answer = answer.replace("", "");
+
       if (answer.length > 280) return answer.substring(0, 270) + '...';
       return answer;
     }
@@ -1607,11 +1680,13 @@ const columns = {
       "Funny storylines": "for the story",
       "for the story": "for the story",
       "Plot": "for the story",
+      "The story": "for the story",
       
       "For the memes": "for the memes!",
       "for the memes": "for the memes!",
       "For the reddit memes": "for the memes!",
       "For the reddit memes": "for the memes!",
+      "reddit memes": "for the memes!",
       "for the reddit memes ♥": "for the memes!",
       "For the memes! (on reddit)": "for the memes!",
       "to post dank memes": "for the memes!",
@@ -1636,6 +1711,9 @@ const columns = {
       "For the awesome community": "for the community",
       "positive community": "for the community",
       "community": "for the community",
+      "for the community!": "for the community",
+      "for the community banter": "for the community",
+      "for the community on twitch/zulip/reddit": "for the community",
 
       "Private leaderboard": "for the private leaderboard(s)",
       "For the private boards": "for the private leaderboard(s)",
@@ -1650,6 +1728,7 @@ const columns = {
       "Prepare for interview": "interview prep",
       "to practice for interviews": "interview prep",
       "Interview prep (last year, at least)": "interview prep",
+      "Coding Examples for job applications": "interview prep",
 
       "Company challenge offers prize": "company prizes",
       "My company has a private leaderboard with a money prize for the top": "company prizes",
@@ -1688,6 +1767,7 @@ const columns = {
       "fun with best friend": "for fun with friends",
       "to have fun with friends, who are also doing it": "for fun with friends",
       "With the friends!": "for fun with friends",
+      "Conversation topic with friends!": "for fun with friends",
 
       "Work competition": "to compete with colleagues",
       "To beat my colleagues": "to compete with colleagues",
@@ -1738,6 +1818,7 @@ const columns = {
       "To post visualizations": "to create visualizations",
       "to make visualizations!": "to create visualizations",
       "to make visualizations": "to create visualizations",
+      "To post visualizations!": "to create visualizations",
     },
     preProcess: answer => {
       answer = answer.trim();
