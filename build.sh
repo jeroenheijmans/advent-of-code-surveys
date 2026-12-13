@@ -21,5 +21,6 @@ cp ./2025/results-sanitized.json ./docs/2025/
 cp ./2026/results-sanitized.json ./docs/2026/
 
 # Modify files
-sed -i 's/const baseUrl = "";/const baseUrl = ".";/g' ./docs/app.js
-sed -i "s/?v1/?v$(uuidgen)/g" ./docs/index.html
+sed -i.bak 's/const baseUrl = "";/const baseUrl = ".";/g' ./docs/app.js
+sed -i.bak "s/?v1/?v$(uuidgen)/g" ./docs/index.html
+rm ./docs/*.bak
