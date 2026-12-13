@@ -1262,6 +1262,7 @@ const columns = {
       answer = answer.replace("Visual Studio;Wing Personal, DrRacket", "Visual Studio;Wing Personal;DrRacket");
       answer = answer.replace("defaut python ide", "Python default IDE");
       answer = answer.replace("Made a browser based AOC styled IDE with Claude where I can write code without AI", "My own editor: Claude-created IDE to write code without AI");
+      answer = answer.replace("Matlab;Sublime Text;micro, kate", "Matlab;Sublime Text;micro;kate");
 
       if (answer.includes(', ')) {
         console.warn("  => DANGER! IDE with ', ':", answer);

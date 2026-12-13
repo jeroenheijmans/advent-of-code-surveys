@@ -71927,5 +71927,1147 @@
     "Emotions_RageAnger": "1",
     "Emotions_VigilanceAnticipation": "3",
     "Emotions_Other": ""
+  },
+  {
+    "Id": 101722,
+    "Timestamp": "2026-12-12T09:06:54.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "Yes",
+    "Participates_in_2016": "Yes",
+    "Participates_in_2017": "Yes",
+    "Participates_in_2018": "Yes",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "C++",
+      "Python 3"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "Neovim"
+    ],
+    "OS": "Linux",
+    "Private_Leaderboard_Count": "1",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "for leaderboards",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "7",
+    "Emotions_AdmirationTrust": "4",
+    "Emotions_TerrorFear": "5",
+    "Emotions_AmazementSurprise": "7",
+    "Emotions_GriefSadnessc": "7",
+    "Emotions_LoathingDisgust": "2",
+    "Emotions_RageAnger": "3",
+    "Emotions_VigilanceAnticipation": "5",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101723,
+    "Timestamp": "2026-12-12T09:09:50.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "No",
+    "Participates_in_2020": "No",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "No",
+    "Participates_in_2024": "No",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "JavaScript"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "VS Code"
+    ],
+    "OS": "macOS",
+    "Private_Leaderboard_Count": "1",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "7",
+    "Emotions_AdmirationTrust": "9",
+    "Emotions_TerrorFear": "3",
+    "Emotions_AmazementSurprise": "8",
+    "Emotions_GriefSadnessc": "3",
+    "Emotions_LoathingDisgust": "1",
+    "Emotions_RageAnger": "4",
+    "Emotions_VigilanceAnticipation": "2",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101724,
+    "Timestamp": "2026-12-12T09:10:43.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "Yes",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "Yes",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "No",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Kotlin"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "VS Code"
+    ],
+    "OS": "Linux",
+    "Private_Leaderboard_Count": "4",
+    "Reason_for_participating": [
+      "for fun",
+      "for Santa!"
+    ],
+    "Emotions_EcstasyJoy": "7",
+    "Emotions_AdmirationTrust": "2",
+    "Emotions_TerrorFear": "1",
+    "Emotions_AmazementSurprise": "6",
+    "Emotions_GriefSadnessc": "2",
+    "Emotions_LoathingDisgust": "1",
+    "Emotions_RageAnger": "4",
+    "Emotions_VigilanceAnticipation": "3",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101725,
+    "Timestamp": "2026-12-12T09:13:39.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "Yes",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "Yes",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "No",
+    "Participates_in_2021": "No",
+    "Participates_in_2022": "No",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Ada",
+      "Go",
+      "Java",
+      "Python 3"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "Emacs",
+      "Vim",
+      "Kate"
+    ],
+    "OS": "Linux",
+    "Private_Leaderboard_Count": "0",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "the ascii animation"
+    ],
+    "Emotions_EcstasyJoy": "8",
+    "Emotions_AdmirationTrust": "4",
+    "Emotions_TerrorFear": "5",
+    "Emotions_AmazementSurprise": "4",
+    "Emotions_GriefSadnessc": "8",
+    "Emotions_LoathingDisgust": "3",
+    "Emotions_RageAnger": "8",
+    "Emotions_VigilanceAnticipation": "5",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101726,
+    "Timestamp": "2026-12-12T09:15:26.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "Yes",
+    "Participates_in_2016": "Yes",
+    "Participates_in_2017": "Yes",
+    "Participates_in_2018": "Yes",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Rust"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "RustRover"
+    ],
+    "OS": "Windows",
+    "Private_Leaderboard_Count": "0",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "learn new language",
+      "improve skills",
+      "add to resumé"
+    ],
+    "Emotions_EcstasyJoy": "8",
+    "Emotions_AdmirationTrust": "2",
+    "Emotions_TerrorFear": "4",
+    "Emotions_AmazementSurprise": "6",
+    "Emotions_GriefSadnessc": "1",
+    "Emotions_LoathingDisgust": "1",
+    "Emotions_RageAnger": "1",
+    "Emotions_VigilanceAnticipation": "3",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101727,
+    "Timestamp": "2026-12-12T09:15:52.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "R",
+      "Ivy"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "Vim"
+    ],
+    "OS": "macOS",
+    "Private_Leaderboard_Count": "0",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "learn new language",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "",
+    "Emotions_AdmirationTrust": "",
+    "Emotions_TerrorFear": "",
+    "Emotions_AmazementSurprise": "",
+    "Emotions_GriefSadnessc": "",
+    "Emotions_LoathingDisgust": "",
+    "Emotions_RageAnger": "",
+    "Emotions_VigilanceAnticipation": "",
+    "Emotions_Other": "I don't think there's a \"typical\" emotion or intensity level; it depends on the puzzle, how much sleep I've gotten, whether I had a sneay bug, etc."
+  },
+  {
+    "Id": 101728,
+    "Timestamp": "2026-12-12T09:29:13.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "Yes",
+    "Participates_in_2016": "Yes",
+    "Participates_in_2017": "Yes",
+    "Participates_in_2018": "Yes",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Rust"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "RustRover"
+    ],
+    "OS": "Windows",
+    "Private_Leaderboard_Count": "0",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "9",
+    "Emotions_AdmirationTrust": "4",
+    "Emotions_TerrorFear": "7",
+    "Emotions_AmazementSurprise": "9",
+    "Emotions_GriefSadnessc": "4",
+    "Emotions_LoathingDisgust": "7",
+    "Emotions_RageAnger": "7",
+    "Emotions_VigilanceAnticipation": "4",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101729,
+    "Timestamp": "2026-12-12T09:32:32.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "Yes",
+    "Participates_in_2016": "Yes",
+    "Participates_in_2017": "Yes",
+    "Participates_in_2018": "Yes",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "C++",
+      "Haskell",
+      "Koka"
+    ],
+    "AI_Tools": [
+      "Only for discussing ideas not for programming"
+    ],
+    "IDEs": [
+      "Zed"
+    ],
+    "OS": "macOS",
+    "Private_Leaderboard_Count": "0",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "learn new language",
+      "improve skills",
+      "add to resumé"
+    ],
+    "Emotions_EcstasyJoy": "7",
+    "Emotions_AdmirationTrust": "8",
+    "Emotions_TerrorFear": "3",
+    "Emotions_AmazementSurprise": "9",
+    "Emotions_GriefSadnessc": "4",
+    "Emotions_LoathingDisgust": "2",
+    "Emotions_RageAnger": "3",
+    "Emotions_VigilanceAnticipation": "6",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101730,
+    "Timestamp": "2026-12-12T09:35:33.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Haskell"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "Zed"
+    ],
+    "OS": "WSL",
+    "Private_Leaderboard_Count": "1",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "learn new language",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "",
+    "Emotions_AdmirationTrust": "",
+    "Emotions_TerrorFear": "",
+    "Emotions_AmazementSurprise": "",
+    "Emotions_GriefSadnessc": "",
+    "Emotions_LoathingDisgust": "",
+    "Emotions_RageAnger": "",
+    "Emotions_VigilanceAnticipation": "",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101731,
+    "Timestamp": "2026-12-12T10:01:05.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "Yes",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "No",
+    "Participates_in_2020": "No",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Python 3"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "Helix"
+    ],
+    "OS": "Linux",
+    "Private_Leaderboard_Count": "3",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "3",
+    "Emotions_AdmirationTrust": "3",
+    "Emotions_TerrorFear": "2",
+    "Emotions_AmazementSurprise": "3",
+    "Emotions_GriefSadnessc": "1",
+    "Emotions_LoathingDisgust": "1",
+    "Emotions_RageAnger": "4",
+    "Emotions_VigilanceAnticipation": "3",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101732,
+    "Timestamp": "2026-12-12T10:17:02.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "Yes",
+    "Participates_in_2018": "Yes",
+    "Participates_in_2019": "No",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Python 3"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "Zed"
+    ],
+    "OS": "Linux",
+    "Private_Leaderboard_Count": "2",
+    "Reason_for_participating": [
+      "for fun",
+      "for Santa!",
+      "learn new language",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "8",
+    "Emotions_AdmirationTrust": "10",
+    "Emotions_TerrorFear": "1",
+    "Emotions_AmazementSurprise": "5",
+    "Emotions_GriefSadnessc": "1",
+    "Emotions_LoathingDisgust": "1",
+    "Emotions_RageAnger": "1",
+    "Emotions_VigilanceAnticipation": "5",
+    "Emotions_Other": "Flow"
+  },
+  {
+    "Id": 101733,
+    "Timestamp": "2026-12-12T10:18:36.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "Yes",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "No",
+    "Participates_in_2020": "No",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Python 3"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "Thonny"
+    ],
+    "OS": "macOS",
+    "Private_Leaderboard_Count": "1",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "learn to code",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "8",
+    "Emotions_AdmirationTrust": "8",
+    "Emotions_TerrorFear": "2",
+    "Emotions_AmazementSurprise": "6",
+    "Emotions_GriefSadnessc": "6",
+    "Emotions_LoathingDisgust": "6",
+    "Emotions_RageAnger": "6",
+    "Emotions_VigilanceAnticipation": "8",
+    "Emotions_Other": "Frustration"
+  },
+  {
+    "Id": 101734,
+    "Timestamp": "2026-12-12T10:53:34.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "Yes",
+    "Participates_in_2016": "Yes",
+    "Participates_in_2017": "Yes",
+    "Participates_in_2018": "Yes",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Rust"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "Zed"
+    ],
+    "OS": "Linux",
+    "Private_Leaderboard_Count": "4",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "7",
+    "Emotions_AdmirationTrust": "5",
+    "Emotions_TerrorFear": "1",
+    "Emotions_AmazementSurprise": "7",
+    "Emotions_GriefSadnessc": "1",
+    "Emotions_LoathingDisgust": "1",
+    "Emotions_RageAnger": "3",
+    "Emotions_VigilanceAnticipation": "7",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101735,
+    "Timestamp": "2026-12-12T11:25:09.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "No",
+    "Participates_in_2020": "No",
+    "Participates_in_2021": "No",
+    "Participates_in_2022": "No",
+    "Participates_in_2023": "No",
+    "Participates_in_2024": "No",
+    "Participates_in_2025": "No",
+    "Languages": [
+      "Ada",
+      "C",
+      "C#",
+      "Matlab",
+      "Python 3"
+    ],
+    "AI_Tools": [
+      "Claude Code (Anthropic)"
+    ],
+    "IDEs": [
+      "Matlab",
+      "Sublime Text",
+      "Micro",
+      "Kate"
+    ],
+    "OS": "Linux",
+    "Private_Leaderboard_Count": "0",
+    "Reason_for_participating": [
+      "for fun",
+      "learn to code"
+    ],
+    "Emotions_EcstasyJoy": "8",
+    "Emotions_AdmirationTrust": "6",
+    "Emotions_TerrorFear": "2",
+    "Emotions_AmazementSurprise": "10",
+    "Emotions_GriefSadnessc": "1",
+    "Emotions_LoathingDisgust": "1",
+    "Emotions_RageAnger": "6",
+    "Emotions_VigilanceAnticipation": "1",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101736,
+    "Timestamp": "2026-12-12T11:26:16.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "No",
+    "Participates_in_2020": "No",
+    "Participates_in_2021": "No",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "C++",
+      "Python 3"
+    ],
+    "AI_Tools": [
+      "None",
+      "Antigravity (Google)"
+    ],
+    "IDEs": [
+      "Zed"
+    ],
+    "OS": "Linux",
+    "Private_Leaderboard_Count": "3",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "for leaderboards",
+      "learn to code",
+      "learn new language",
+      "improve skills",
+      "add to resumé"
+    ],
+    "Emotions_EcstasyJoy": "10",
+    "Emotions_AdmirationTrust": "10",
+    "Emotions_TerrorFear": "3",
+    "Emotions_AmazementSurprise": "6",
+    "Emotions_GriefSadnessc": "1",
+    "Emotions_LoathingDisgust": "1",
+    "Emotions_RageAnger": "1",
+    "Emotions_VigilanceAnticipation": "7",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101737,
+    "Timestamp": "2026-12-12T13:23:09.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Python 3"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "VS Code"
+    ],
+    "OS": "Linux",
+    "Private_Leaderboard_Count": "4",
+    "Reason_for_participating": [
+      "for a challenge",
+      "for leaderboards"
+    ],
+    "Emotions_EcstasyJoy": "8",
+    "Emotions_AdmirationTrust": "7",
+    "Emotions_TerrorFear": "4",
+    "Emotions_AmazementSurprise": "5",
+    "Emotions_GriefSadnessc": "1",
+    "Emotions_LoathingDisgust": "1",
+    "Emotions_RageAnger": "",
+    "Emotions_VigilanceAnticipation": "6",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101738,
+    "Timestamp": "2026-12-12T13:25:03.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "No",
+    "Participates_in_2020": "No",
+    "Participates_in_2021": "No",
+    "Participates_in_2022": "No",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Python 3"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "VS Code"
+    ],
+    "OS": "Windows",
+    "Private_Leaderboard_Count": "0",
+    "Reason_for_participating": [
+      "for fun",
+      "improve skills",
+      "add to resumé"
+    ],
+    "Emotions_EcstasyJoy": "7",
+    "Emotions_AdmirationTrust": "3",
+    "Emotions_TerrorFear": "2",
+    "Emotions_AmazementSurprise": "8",
+    "Emotions_GriefSadnessc": "2",
+    "Emotions_LoathingDisgust": "3",
+    "Emotions_RageAnger": "3",
+    "Emotions_VigilanceAnticipation": "4",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101739,
+    "Timestamp": "2026-12-12T13:58:06.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "No",
+    "Participates_in_2020": "No",
+    "Participates_in_2021": "No",
+    "Participates_in_2022": "No",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Go"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "VS Code"
+    ],
+    "OS": "Windows",
+    "Private_Leaderboard_Count": "5+",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "for Santa!",
+      "for leaderboards"
+    ],
+    "Emotions_EcstasyJoy": "7",
+    "Emotions_AdmirationTrust": "9",
+    "Emotions_TerrorFear": "5",
+    "Emotions_AmazementSurprise": "7",
+    "Emotions_GriefSadnessc": "6",
+    "Emotions_LoathingDisgust": "4",
+    "Emotions_RageAnger": "6",
+    "Emotions_VigilanceAnticipation": "7",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101740,
+    "Timestamp": "2026-12-12T15:13:51.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "No",
+    "Participates_in_2025": "No",
+    "Languages": [
+      "Swift"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "Xcode"
+    ],
+    "OS": "macOS",
+    "Private_Leaderboard_Count": "0",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "10",
+    "Emotions_AdmirationTrust": "5",
+    "Emotions_TerrorFear": "1",
+    "Emotions_AmazementSurprise": "6",
+    "Emotions_GriefSadnessc": "2",
+    "Emotions_LoathingDisgust": "1",
+    "Emotions_RageAnger": "2",
+    "Emotions_VigilanceAnticipation": "8",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101741,
+    "Timestamp": "2026-12-12T17:00:32.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "No",
+    "Participates_in_2020": "No",
+    "Participates_in_2021": "No",
+    "Participates_in_2022": "No",
+    "Participates_in_2023": "No",
+    "Participates_in_2024": "No",
+    "Participates_in_2025": "No",
+    "Languages": [
+      "C++"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "Vim",
+      "VS Code"
+    ],
+    "OS": "Linux",
+    "Private_Leaderboard_Count": "0",
+    "Reason_for_participating": [
+      "for fun",
+      "learn to code",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "8",
+    "Emotions_AdmirationTrust": "8",
+    "Emotions_TerrorFear": "8",
+    "Emotions_AmazementSurprise": "8",
+    "Emotions_GriefSadnessc": "8",
+    "Emotions_LoathingDisgust": "7",
+    "Emotions_RageAnger": "8",
+    "Emotions_VigilanceAnticipation": "8",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101742,
+    "Timestamp": "2026-12-12T17:18:45.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "No",
+    "Participates_in_2020": "No",
+    "Participates_in_2021": "No",
+    "Participates_in_2022": "No",
+    "Participates_in_2023": "No",
+    "Participates_in_2024": "No",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Java"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "Neovim"
+    ],
+    "OS": "WSL",
+    "Private_Leaderboard_Count": "1",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "learn new language"
+    ],
+    "Emotions_EcstasyJoy": "8",
+    "Emotions_AdmirationTrust": "7",
+    "Emotions_TerrorFear": "8",
+    "Emotions_AmazementSurprise": "6",
+    "Emotions_GriefSadnessc": "2",
+    "Emotions_LoathingDisgust": "3",
+    "Emotions_RageAnger": "3",
+    "Emotions_VigilanceAnticipation": "4",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101743,
+    "Timestamp": "2026-12-12T18:35:23.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "Yes",
+    "Participates_in_2016": "Yes",
+    "Participates_in_2017": "Yes",
+    "Participates_in_2018": "Yes",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "OCaml"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "VS Code"
+    ],
+    "OS": "Linux",
+    "Private_Leaderboard_Count": "1",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge"
+    ],
+    "Emotions_EcstasyJoy": "10",
+    "Emotions_AdmirationTrust": "10",
+    "Emotions_TerrorFear": "1",
+    "Emotions_AmazementSurprise": "10",
+    "Emotions_GriefSadnessc": "1",
+    "Emotions_LoathingDisgust": "1",
+    "Emotions_RageAnger": "6",
+    "Emotions_VigilanceAnticipation": "5",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101744,
+    "Timestamp": "2026-12-12T19:43:14.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "No",
+    "Participates_in_2020": "No",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Python 3"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "VS Code"
+    ],
+    "OS": "Linux",
+    "Private_Leaderboard_Count": "1",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "for Santa!",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "8",
+    "Emotions_AdmirationTrust": "8",
+    "Emotions_TerrorFear": "3",
+    "Emotions_AmazementSurprise": "6",
+    "Emotions_GriefSadnessc": "4",
+    "Emotions_LoathingDisgust": "1",
+    "Emotions_RageAnger": "6",
+    "Emotions_VigilanceAnticipation": "9",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101745,
+    "Timestamp": "2026-12-12T19:57:12.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "Yes",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "No",
+    "Participates_in_2023": "No",
+    "Participates_in_2024": "No",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Python 3"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "VS Code"
+    ],
+    "OS": "macOS",
+    "Private_Leaderboard_Count": "0",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "for Santa!",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "7",
+    "Emotions_AdmirationTrust": "7",
+    "Emotions_TerrorFear": "1",
+    "Emotions_AmazementSurprise": "7",
+    "Emotions_GriefSadnessc": "1",
+    "Emotions_LoathingDisgust": "1",
+    "Emotions_RageAnger": "1",
+    "Emotions_VigilanceAnticipation": "6",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101746,
+    "Timestamp": "2026-12-12T19:59:39.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "No",
+    "Participates_in_2016": "No",
+    "Participates_in_2017": "No",
+    "Participates_in_2018": "No",
+    "Participates_in_2019": "No",
+    "Participates_in_2020": "No",
+    "Participates_in_2021": "No",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Python 3",
+      "Rust"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "Neovim"
+    ],
+    "OS": "macOS",
+    "Private_Leaderboard_Count": "1",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "6",
+    "Emotions_AdmirationTrust": "7",
+    "Emotions_TerrorFear": "",
+    "Emotions_AmazementSurprise": "",
+    "Emotions_GriefSadnessc": "",
+    "Emotions_LoathingDisgust": "",
+    "Emotions_RageAnger": "",
+    "Emotions_VigilanceAnticipation": "",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101747,
+    "Timestamp": "2026-12-12T20:34:38.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "Yes",
+    "Participates_in_2016": "Yes",
+    "Participates_in_2017": "Yes",
+    "Participates_in_2018": "Yes",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Python 3"
+    ],
+    "AI_Tools": [
+      "None",
+      "Antigravity (Google)"
+    ],
+    "IDEs": [
+      "VS Code"
+    ],
+    "OS": "Windows",
+    "Private_Leaderboard_Count": "5+",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "for Santa!",
+      "for leaderboards",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "10",
+    "Emotions_AdmirationTrust": "10",
+    "Emotions_TerrorFear": "1",
+    "Emotions_AmazementSurprise": "7",
+    "Emotions_GriefSadnessc": "3",
+    "Emotions_LoathingDisgust": "1",
+    "Emotions_RageAnger": "1",
+    "Emotions_VigilanceAnticipation": "6",
+    "Emotions_Other": ""
+  },
+  {
+    "Id": 101748,
+    "Timestamp": "2026-12-12T20:59:25.000Z",
+    "Participates_in_2026": "Yes",
+    "Participates_in_2015": "Yes",
+    "Participates_in_2016": "Yes",
+    "Participates_in_2017": "Yes",
+    "Participates_in_2018": "Yes",
+    "Participates_in_2019": "Yes",
+    "Participates_in_2020": "Yes",
+    "Participates_in_2021": "Yes",
+    "Participates_in_2022": "Yes",
+    "Participates_in_2023": "Yes",
+    "Participates_in_2024": "Yes",
+    "Participates_in_2025": "Yes",
+    "Languages": [
+      "Python 3"
+    ],
+    "AI_Tools": [
+      "None"
+    ],
+    "IDEs": [
+      "PyCharm"
+    ],
+    "OS": "Linux",
+    "Private_Leaderboard_Count": "2",
+    "Reason_for_participating": [
+      "for fun",
+      "for a challenge",
+      "improve skills"
+    ],
+    "Emotions_EcstasyJoy": "8",
+    "Emotions_AdmirationTrust": "6",
+    "Emotions_TerrorFear": "2",
+    "Emotions_AmazementSurprise": "7",
+    "Emotions_GriefSadnessc": "4",
+    "Emotions_LoathingDisgust": "3",
+    "Emotions_RageAnger": "2",
+    "Emotions_VigilanceAnticipation": "5",
+    "Emotions_Other": ""
   }
 ]
